@@ -18,6 +18,7 @@ namespace MentumLauncher
     public partial class MainWindow : Window
     {
         private bool _isRunning = false;
+        private int _lastExitCode = -1; // código de salida del último RunCommand (-1 = sin código)
         private System.Threading.CancellationTokenSource? _cts = null;
         private System.Diagnostics.Stopwatch _stopwatch = new System.Diagnostics.Stopwatch();
         private System.Windows.Threading.DispatcherTimer _timerUI = new System.Windows.Threading.DispatcherTimer();
@@ -154,6 +155,7 @@ namespace MentumLauncher
             try
             {
                 AppendLog($"▶ Ejecutando: {cmd}");
+                _lastExitCode = -1;
 
                 process = new Process
                 {
@@ -213,12 +215,13 @@ namespace MentumLauncher
 
                 // Aviso de reinicio pendiente, si el propio comando lo menciona
                 // en su salida (aplica sobre todo a SFC, DISM y CHKDSK).
+                int exitCode = process.ExitCode;
+                _lastExitCode = exitCode;
+
                 if (ContainsRebootKeyword(output) || ContainsRebootKeyword(error))
                 {
-                    AppendLog("🔄 Es posible que necesites reiniciar el equipo para que este cambio se aplique por completo.");
+                    AppendLog($"🔄 {description}: es posible que necesites reiniciar el equipo para que se aplique por completo.");
                 }
-
-                int exitCode = process.ExitCode;
                 if (exitCode == 0)
                 {
                     AppendLog($"✅ {description} ejecutado correctamente.");
@@ -378,16 +381,37 @@ namespace MentumLauncher
         {
             ProgressBar.Value = 0;
             int step = 100 / 5;
-            bool allOk = true;
+            var failed = new System.Collections.Generic.List<string>();
 
-            allOk &= await RunCommand("ipconfig /release", "Liberación de IP"); AdvanceProgress(step);
-            allOk &= await RunCommand("ipconfig /renew", "Renovación de IP"); AdvanceProgress(step);
-            allOk &= await RunCommand("ipconfig /flushdns", "Flush DNS"); AdvanceProgress(step);
-            allOk &= await RunCommand("netsh winsock reset", "Reset Winsock"); AdvanceProgress(step);
-            allOk &= await RunCommand("netsh int ip reset", "Reset TCP/IP"); AdvanceProgress(step);
+            // Cada paso se registra por nombre (y con su código de salida si
+            // falla), para que el mensaje final diga exactamente cuál falló
+            // en lugar de un genérico "finalizado con errores".
+            async Task<bool> Paso(string cmd, string desc)
+            {
+                bool ok = await RunCommand(cmd, desc);
+                if (!ok)
+                    failed.Add(_lastExitCode >= 0 ? $"{desc} (código {_lastExitCode})" : desc);
+                AdvanceProgress(step);
+                return ok;
+            }
 
+            await Paso("ipconfig /release", "Liberación de IP");
+            await Paso("ipconfig /renew", "Renovación de IP");
+            await Paso("ipconfig /flushdns", "Flush DNS");
+            bool winsockOk = await Paso("netsh winsock reset", "Reset Winsock");
+            bool tcpipOk = await Paso("netsh int ip reset", "Reset TCP/IP");
+
+            bool allOk = failed.Count == 0;
             UpdateProgressColor(allOk);
-            AppendLog(allOk ? "✅ Reinicio de red completado." : "⚠️ Reinicio de red finalizado con errores.");
+            AppendLog(allOk
+                ? "✅ Reinicio de red completado."
+                : $"⚠️ Reinicio de red finalizado con errores en: {string.Join(", ", failed)}.");
+
+            // Winsock y TCP/IP solo terminan de aplicarse tras reiniciar:
+            // es el comportamiento normal de esos dos comandos, no un error.
+            if (winsockOk || tcpipOk)
+                AppendLog("🔄 Reinicia el equipo para que el restablecimiento de Winsock y TCP/IP se aplique por completo.");
+
             NotifyCompletion(allOk);
         }
 

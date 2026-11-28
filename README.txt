@@ -1,4 +1,4 @@
-Mentum 2.4.0
+Mentum 2.4.1
 ------------
 
 El nombre "Mentum" surge de la raíz latina del sufijo "-mentum", que significa acción,
@@ -36,7 +36,7 @@ Funciones principales:
 - Mantenimiento completo: secuencia automática de SFC, DISM, CHKDSK, optimización,
   limpieza de historial y reparación de accesos directos.
 - Información del sistema: datos en tiempo real de CPU, RAM, actividad de red, disco
-  y hardware, con prueba de velocidad de descarga bajo demanda.
+  y hardware, con una prueba de velocidad de descarga de unos 10 segundos bajo demanda.
 - Opciones avanzadas: más de 60 comandos individuales organizados por categoría
   (reparación, disco, limpieza, red, sistema y arranque, energía y hardware), con
   buscador en vivo, para quien ya sabe lo que necesita. Las herramientas que abren su
@@ -48,6 +48,8 @@ Funciones principales:
 - Confirmaciones de seguridad: aviso antes de ejecutar operaciones destructivas.
 - Notificaciones al completar: sonido, restauración de ventana y flash en la barra
   de tareas al terminar cualquier operación, incluso si Mentum está minimizado.
+- Registro de errores: si algo falla sin control, Mentum guarda el detalle en
+  %AppData%\Mentum\crash.log y te avisa, en lugar de cerrarse sin decir nada.
 - Tema claro y oscuro: alterna entre ambos con un solo clic, con la preferencia
   guardada entre sesiones.
 - Historial de versiones: consulta qué cambió en cada entrega desde la propia
@@ -111,6 +113,19 @@ Novedades en 2.4.0 — El Yunque:
 - Nuevo historial de versiones dentro de la aplicación, accesible desde la barra de
   título.
 - La sección de Seguridad y Privacidad pasa a tener dos filas de botones.
+
+Novedades en 2.4.1 — El Temple:
+-------------------------------
+- Reparar configuración de red: el mensaje final indica qué pasos fallaron y con qué
+  código, y aclara cuándo hace falta reiniciar el equipo para completar Winsock y
+  TCP/IP.
+- Los avisos de reinicio mencionan a qué paso se refieren.
+- La prueba de velocidad ahora dura unos 10 segundos con varias conexiones en paralelo
+  y muestra el avance en vivo, para medir la velocidad real. Consume datos: hasta 1 GB
+  en conexiones muy rápidas.
+- Si algo falla sin control, Mentum guarda el detalle en %AppData%\Mentum\crash.log y
+  muestra un aviso en lugar de cerrarse sin decir nada. Nada se envía por internet.
+  Revisa el archivo antes de compartirlo: puede contener rutas de tu equipo.
 
 Donaciones voluntarias:
 -----------------------

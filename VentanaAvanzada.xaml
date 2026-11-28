@@ -282,7 +282,7 @@
                             FontSize="10"
                             Foreground="#4B5563"
                             LineHeight="14"
-                            Text="modo avanzado · v2.4.0" />
+                            Text="modo avanzado · v2.4.1" />
                     </StackPanel>
                 </StackPanel>
 

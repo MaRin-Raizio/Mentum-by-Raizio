@@ -1,10 +1,12 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Management;
 using System.Net.Http;
 using System.Net.NetworkInformation;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
@@ -32,7 +34,7 @@ namespace MentumLauncher
 
         // Cliente reutilizable para la prueba de velocidad manual
         private static readonly HttpClient _speedTestClient =
-            new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+            new HttpClient { Timeout = System.Threading.Timeout.InfiniteTimeSpan };
 
         private void TitleBar_MouseDown(object sender, MouseButtonEventArgs e)
         {
@@ -48,6 +50,8 @@ namespace MentumLauncher
         public VentanaInfoSistema()
         {
             InitializeComponent();
+
+            BtnSpeedTest.ToolTip = "Prueba de descarga de unos 10 segundos con varias conexiones. Consume datos (hasta 1 GB en conexiones muy rápidas).";
 
             // Inicializar contadores
             cpuCounter = new PerformanceCounter("Processor", "% Processor Time", "_Total");
@@ -171,13 +175,28 @@ namespace MentumLauncher
             }
         }
 
-        // ══ Prueba de velocidad manual (descarga real, no estimación) ══
+        // ══ Prueba de velocidad manual ══
+        // Antes se descargaba un único archivo de 15 MB: en conexiones medianas
+        // o rápidas terminaba en menos de un segundo, sin dar tiempo a que TCP
+        // alcance su velocidad real. Ahora funciona como las pruebas de
+        // velocidad habituales: varias conexiones en paralelo durante un tiempo
+        // fijo, descartando los primeros segundos (arranque lento) y
+        // promediando el resto.
+        private const int SpeedTestSeconds = 10;
+        private const int SpeedTestWarmupSeconds = 2;
+        private const int SpeedTestConnections = 4;
+        private const long SpeedTestMaxBytes = 1_000_000_000; // tope de datos (~1 GB)
+
+        private CancellationTokenSource? _speedTestCts;
+        private bool _speedTestAborted;
+
         private async void BtnSpeedTest_Click(object sender, RoutedEventArgs e)
         {
             BtnSpeedTest.IsEnabled = false;
             SpeedTestResult.Text = "Verificando conexión...";
 
             bool hasConnection = await QuickConnectivityCheckAsync();
+            if (_speedTestAborted) return;
             if (!hasConnection)
             {
                 SpeedTestResult.Text = "Sin conexión a internet detectada. Verifica tu red e intenta de nuevo.";
@@ -185,56 +204,143 @@ namespace MentumLauncher
                 return;
             }
 
-            SpeedTestResult.Text = "Probando descarga...";
-
-            // Se intenta primero con Cloudflare; si falla, se usa un
-            // respaldo por si esa URL está bloqueada en la red del usuario.
+            // Se intenta primero con Cloudflare; si no entrega datos, se usa
+            // un respaldo por si esa URL está bloqueada en la red del usuario.
             string[] urls = {
-                "https://speed.cloudflare.com/__down?bytes=15000000",
-                "https://proof.ovh.net/files/10Mb.dat"
+                "https://speed.cloudflare.com/__down?bytes=25000000",
+                "https://proof.ovh.net/files/100Mb.dat"
             };
 
-            Exception? lastError = null;
+            string? lastError = null;
 
             foreach (var url in urls)
             {
-                try
+                var (mbps, error) = await MeasureDownloadAsync(url);
+                if (_speedTestAborted) return; // la ventana se cerró durante la prueba
+
+                if (error == null)
                 {
-                    var sw = Stopwatch.StartNew();
-                    using var response = await _speedTestClient.GetAsync(
-                        url, HttpCompletionOption.ResponseHeadersRead);
-                    response.EnsureSuccessStatusCode();
-
-                    long totalRead = 0;
-                    var buffer = new byte[81920];
-                    using var stream = await response.Content.ReadAsStreamAsync();
-                    int read;
-                    while ((read = await stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
-                    {
-                        totalRead += read;
-                    }
-                    sw.Stop();
-
-                    double seconds = sw.Elapsed.TotalSeconds;
-                    double mbps = seconds > 0
-                        ? (totalRead * 8.0 / 1_000_000.0) / seconds
-                        : 0;
-
-                    SpeedTestResult.Text = $"Resultado: {mbps:F1} Mbps de descarga";
+                    SpeedTestResult.Text = $"Resultado: {mbps:F1} Mbps de descarga ({SpeedTestSeconds} s)";
                     BtnSpeedTest.IsEnabled = true;
-                    return; // éxito, no probar más URLs
+                    return;
                 }
-                catch (Exception ex)
-                {
-                    lastError = ex;
-                    // se intenta con la siguiente URL de la lista
-                }
+                lastError = error;
             }
 
-            // Si llegamos aquí, ninguna URL funcionó: mostrar el motivo real
-            string detalle = lastError?.InnerException?.Message ?? lastError?.Message ?? "error desconocido";
-            SpeedTestResult.Text = "Error: " + detalle;
+            SpeedTestResult.Text = "Error: " + (lastError ?? "error desconocido");
             BtnSpeedTest.IsEnabled = true;
+        }
+
+        // Descarga en paralelo durante SpeedTestSeconds y devuelve la velocidad
+        // media (Mbps) una vez descontado el calentamiento inicial.
+        private async Task<(double mbps, string? error)> MeasureDownloadAsync(string url)
+        {
+            long totalBytes = 0;
+            string? lastError = null;
+
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(SpeedTestSeconds));
+            _speedTestCts = cts;
+
+            try
+            {
+                async Task Worker()
+                {
+                    var buffer = new byte[65536];
+                    while (!cts.IsCancellationRequested)
+                    {
+                        try
+                        {
+                            // HTTP/1.1 fuerza una conexión TCP distinta por cada
+                            // worker; con HTTP/2 todas compartirían una sola.
+                            using var req = new HttpRequestMessage(HttpMethod.Get, url)
+                            {
+                                Version = System.Net.HttpVersion.Version11,
+                                VersionPolicy = HttpVersionPolicy.RequestVersionExact
+                            };
+                            using var resp = await _speedTestClient.SendAsync(
+                                req, HttpCompletionOption.ResponseHeadersRead, cts.Token).ConfigureAwait(false);
+                            resp.EnsureSuccessStatusCode();
+                            using var stream = await resp.Content.ReadAsStreamAsync(cts.Token).ConfigureAwait(false);
+
+                            int read;
+                            while ((read = await stream.ReadAsync(buffer, 0, buffer.Length, cts.Token).ConfigureAwait(false)) > 0)
+                            {
+                                if (Interlocked.Add(ref totalBytes, read) >= SpeedTestMaxBytes)
+                                {
+                                    cts.Cancel();
+                                    break;
+                                }
+                            }
+                        }
+                        catch (OperationCanceledException) { break; }
+                        catch (Exception ex)
+                        {
+                            lastError = ex.InnerException?.Message ?? ex.Message;
+                            if (Interlocked.Read(ref totalBytes) == 0) break; // sin datos: no insistir
+                            try { await Task.Delay(200, cts.Token).ConfigureAwait(false); }
+                            catch (OperationCanceledException) { break; }
+                        }
+                    }
+                }
+
+                var workers = Enumerable.Range(0, SpeedTestConnections)
+                                        .Select(_ => Task.Run(Worker))
+                                        .ToArray();
+
+                var sw = Stopwatch.StartNew();
+                long bytesAtWarmup = -1;
+                double warmupElapsed = 0;
+                var samples = new Queue<(double t, long b)>();
+
+                // Bucle de muestreo en el hilo de UI: muestra el avance en vivo.
+                while (!cts.IsCancellationRequested)
+                {
+                    try { await Task.Delay(250, cts.Token); }
+                    catch (OperationCanceledException) { break; }
+
+                    double elapsed = sw.Elapsed.TotalSeconds;
+                    long bytesNow = Interlocked.Read(ref totalBytes);
+
+                    if (bytesAtWarmup < 0 && elapsed >= SpeedTestWarmupSeconds)
+                    {
+                        bytesAtWarmup = bytesNow;
+                        warmupElapsed = elapsed;
+                    }
+
+                    // Velocidad instantánea sobre la última ~1 s, solo para mostrar avance
+                    samples.Enqueue((elapsed, bytesNow));
+                    while (samples.Count > 1 && elapsed - samples.Peek().t > 1.0)
+                        samples.Dequeue();
+                    var oldest = samples.Peek();
+                    double dt = elapsed - oldest.t;
+                    double instMbps = dt > 0 ? (bytesNow - oldest.b) * 8.0 / 1_000_000.0 / dt : 0;
+
+                    int left = Math.Max(0, SpeedTestSeconds - (int)elapsed);
+                    SpeedTestResult.Text = $"Probando... {instMbps:F1} Mbps ({left} s)";
+                }
+
+                sw.Stop();
+                try { await Task.WhenAll(workers); } catch { }
+
+                if (_speedTestAborted) return (0, "cancelada");
+
+                long finalBytes = Interlocked.Read(ref totalBytes);
+                if (finalBytes == 0)
+                    return (0, lastError ?? "no se recibieron datos");
+
+                double endElapsed = sw.Elapsed.TotalSeconds;
+                long measuredBytes = bytesAtWarmup >= 0 ? finalBytes - bytesAtWarmup : finalBytes;
+                double measuredSeconds = bytesAtWarmup >= 0 ? endElapsed - warmupElapsed : endElapsed;
+                double mbps = measuredSeconds > 0
+                    ? measuredBytes * 8.0 / 1_000_000.0 / measuredSeconds
+                    : 0;
+
+                return (mbps, null);
+            }
+            finally
+            {
+                _speedTestCts = null;
+            }
         }
 
         // Suma el tráfico acumulado de todas las interfaces de red activas
@@ -323,6 +429,8 @@ namespace MentumLauncher
         // Evento Closing para capturar cierre con la X
         private void VentanaInfoSistema_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
         {
+            _speedTestAborted = true;
+            try { _speedTestCts?.Cancel(); } catch { }
             updateTimer?.Stop();
             cpuCounter?.Dispose();
             ramCounter?.Dispose();

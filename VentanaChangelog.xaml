@@ -222,6 +222,16 @@
                     <ScrollViewer Padding="16,10" VerticalScrollBarVisibility="Auto">
                         <StackPanel>
 
+                            <TextBlock Style="{StaticResource VersionHeader}" Text="v2.4.1 — El Temple" />
+                            <TextBlock Style="{StaticResource VersionSubtitle}" Text="Mayor estabilidad, diagnósticos más precisos y recuperación ante errores" />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Reparación de red con diagnósticos más detallados." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Nueva prueba de velocidad de 10 segundos y múltiples conexiones." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Manejador global de errores." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Generación automática de crash.log." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Avisos más claros ante fallos." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Rotación automática de registros." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Mejoras generales de estabilidad." />
+
                             <TextBlock Style="{StaticResource VersionHeader}" Text="v2.4.0 — El Yunque" />
                             <TextBlock Style="{StaticResource VersionSubtitle}" Text="Herramientas avanzadas renovadas y nuevas funciones de seguridad" />
                             <TextBlock Style="{StaticResource Bullet}" Text="• Herramientas avanzadas renovada por completo: más de 60 comandos organizados por categoría, con buscador en vivo." />
