@@ -1,0 +1,62 @@
+======================================================================
+                M E N T U M   2 . 5 . 0   —   E L   F I L O
+======================================================================
+
+El acero fue forjado. El filo comienza a cumplir su propósito.
+
+Gracias por confiar en Mentum y permitir que esta herramienta forme 
+parte de tu equipo. Has llegado en un momento muy especial: la versión 
+2.5.0 no es solo una actualización, es la consolidación de una idea 
+que nació desde lo más profundo.
+
+Con "El Filo", Mentum deja de ser una colección de utilidades para 
+convertirse en una plataforma completa. Esto es lo que acabas de 
+instalar en tu sistema:
+
+  > Luz y sombra a tu medida: Un nuevo sistema de temas dinámicos 
+    que se adapta instantáneamente a tu preferencia, cuidando tus 
+    ojos en sesiones largas.
+
+  > El escudo invisible: Antes de realizar operaciones críticas, 
+    Mentum creará puntos de restauración automáticos. Precisión 
+    sin sacrificar tu seguridad.
+
+  > El control absoluto: Un nuevo desinstalador inteligente que 
+    clasifica las aplicaciones por colores (semáforo de seguridad), 
+    separando el relleno de Windows de las herramientas que 
+    realmente importan.
+
+  > Aire fresco para tu PC: Herramientas para liberar la memoria RAM 
+    en espera y eliminar por completo la pesada carpeta Windows.old, 
+    recuperando decenas de gigabytes.
+
+  > Un ayudante que no duerme: Comprobación inteligente de 
+    actualizaciones y notificaciones nativas para avisarte 
+    cuando todo haya terminado, incluso si estás haciendo 
+    otras cosas.
+
+======================================================================
+
+Mentum nació de una idea sencilla: reunir herramientas dispersas 
+y hacerlas accesibles desde un solo lugar. Pero en el camino, 
+se convirtió en un refugio. En las noches difíciles, escribir 
+estas líneas de código fue mi manera de encontrar esperanza 
+y dejar una pequeña huella en el mundo.
+
+Gracias a ti, esta chispa sigue viva. Gracias por reportar errores, 
+por proponer ideas, por probar cada versión y por creer en este 
+proyecto. Cada sugerencia es el fuego que ayuda a seguir 
+afinando esta herramienta.
+
+El camino de la forja fue largo. El yunque nos dio forma y el 
+temple nos dio fuerza. Hoy, el filo está en tus manos.
+
+Úsalo con sabiduría. Y que cada reparación sea también un 
+nuevo comienzo.
+
+  — MaRin Raizio
+    Hecho con código y corazón.
+
+======================================================================
+       ¡No olvides abrir Mentum y descubrir todo lo nuevo!
+======================================================================

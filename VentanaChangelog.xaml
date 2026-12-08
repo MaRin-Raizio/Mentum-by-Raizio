@@ -7,7 +7,7 @@
     Height="640"
     MinHeight="480"
     AllowsTransparency="False"
-    Background="#0F1117"
+    Background="{DynamicResource ThemeBgPrimary}"
     FontFamily="Segoe UI"
     ResizeMode="CanMinimize"
     WindowStyle="None">
@@ -49,9 +49,9 @@
             x:Key="BtnNeutral"
             BasedOn="{StaticResource BaseBtn}"
             TargetType="Button">
-            <Setter Property="Background" Value="#181B28" />
-            <Setter Property="BorderBrush" Value="#252836" />
-            <Setter Property="Foreground" Value="#9CA3AF" />
+            <Setter Property="Background" Value="{DynamicResource ThemeBtnNeutralBg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ThemeBtnNeutralBorder}" />
+            <Setter Property="Foreground" Value="{DynamicResource ThemeBtnNeutralFg}" />
         </Style>
 
         <Style x:Key="TitleBtn" TargetType="Button">
@@ -59,6 +59,7 @@
             <Setter Property="Height" Value="28" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimary}" />
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
@@ -72,7 +73,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#181B28" />
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource ThemeBtnNeutralBg}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -84,6 +85,7 @@
             x:Key="TitleBtnClose"
             BasedOn="{StaticResource TitleBtn}"
             TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTitleBtnCloseFg}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -95,7 +97,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#200F0F" />
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource ThemeTitleBtnCloseHoverBg}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -106,27 +108,27 @@
         <Style x:Key="VersionHeader" TargetType="TextBlock">
             <Setter Property="FontSize" Value="15" />
             <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Foreground" Value="#D1D5DB" />
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimary}" />
             <Setter Property="Margin" Value="0,18,0,2" />
         </Style>
 
         <Style x:Key="VersionSubtitle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="11" />
-            <Setter Property="Foreground" Value="#6B7280" />
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextMuted}" />
             <Setter Property="FontStyle" Value="Italic" />
             <Setter Property="Margin" Value="0,0,0,8" />
         </Style>
 
         <Style x:Key="Bullet" TargetType="TextBlock">
             <Setter Property="FontSize" Value="12" />
-            <Setter Property="Foreground" Value="#9CA3AF" />
+            <Setter Property="Foreground" Value="{DynamicResource ThemeBtnNeutralFg}" />
             <Setter Property="Margin" Value="0,0,0,4" />
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
 
     </Window.Resources>
 
-    <Border BorderBrush="#252836" BorderThickness="1">
+    <Border BorderBrush="{DynamicResource ThemeChangelogBorder}" BorderThickness="1">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="52" />
@@ -134,10 +136,9 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <!--  ══ BARRA DE TÍTULO ══  -->
             <Grid
                 Grid.Row="0"
-                Background="#181B28"
+                Background="{DynamicResource ThemeChangelogTitleBar}"
                 MouseDown="TitleBar_MouseDown">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -154,8 +155,8 @@
                         Width="36"
                         Height="36"
                         Margin="0,0,12,0"
-                        Background="#181B28"
-                        BorderBrush="#6B7280"
+                        Background="{DynamicResource ThemeBtnNeutralBg}"
+                        BorderBrush="{DynamicResource ThemeTextMuted}"
                         BorderThickness="1"
                         CornerRadius="8">
                         <TextBlock
@@ -168,13 +169,13 @@
                         <TextBlock
                             FontSize="14"
                             FontWeight="SemiBold"
-                            Foreground="#D1D5DB"
+                            Foreground="{DynamicResource ThemeTextPrimary}"
                             LineHeight="16"
                             Text="Historial de versiones" />
                         <TextBlock
                             FontFamily="Consolas"
                             FontSize="10"
-                            Foreground="#4B5563"
+                            Foreground="{DynamicResource ThemeTextMuted}"
                             LineHeight="14"
                             Text="qué ha cambiado en cada entrega de Mentum" />
                     </StackPanel>
@@ -189,13 +190,11 @@
                         Click="BtnMinimize_Click"
                         Content="—"
                         FontFamily="Consolas"
-                        Foreground="#9CA3AF"
                         Style="{StaticResource TitleBtn}" />
                     <Button
                         Click="BtnClose_Click"
                         Content="✕"
                         FontFamily="Consolas"
-                        Foreground="#FCA5A5"
                         Style="{StaticResource TitleBtnClose}" />
                 </StackPanel>
             </Grid>
@@ -203,9 +202,8 @@
             <Rectangle
                 Grid.Row="1"
                 Height="1"
-                Fill="#252836" />
+                Fill="{DynamicResource ThemeChangelogBorder}" />
 
-            <!--  ══ CONTENIDO ══  -->
             <Grid Grid.Row="2" Margin="22,16,22,16">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*" />
@@ -215,13 +213,31 @@
 
                 <Border
                     Grid.Row="0"
-                    Background="#080A0F"
-                    BorderBrush="#1E2130"
+                    Background="{DynamicResource ThemeBgCard}"
+                    BorderBrush="{DynamicResource ThemeBorderSubtle}"
                     BorderThickness="1"
                     CornerRadius="8">
                     <ScrollViewer Padding="16,10" VerticalScrollBarVisibility="Auto">
                         <StackPanel>
 
+                            <!--  ══════════════════════════════════════════════════════════════  -->
+                            <!--  v2.5.0 - El Filo  -->
+                            <!--  ══════════════════════════════════════════════════════════════  -->
+                            <TextBlock Style="{StaticResource VersionHeader}" Text="v2.5.0 — El Filo" />
+                            <TextBlock Style="{StaticResource VersionSubtitle}" Text="El acero fue forjado. El filo comienza a cumplir su propósito." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Nuevo sistema de temas dinámicos." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Puntos de restauración automáticos." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Comprobación inteligente de actualizaciones." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Notificaciones nativas de Windows." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Nuevo desinstalador inteligente de aplicaciones." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Liberador de memoria RAM." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Eliminación integrada de Windows.old." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Limpieza Profunda ampliada." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Mejoras generales de estabilidad y arquitectura." />
+
+                            <!--  ══════════════════════════════════════════════════════════════  -->
+                            <!--  v2.4.1 - El Temple  -->
+                            <!--  ══════════════════════════════════════════════════════════════  -->
                             <TextBlock Style="{StaticResource VersionHeader}" Text="v2.4.1 — El Temple" />
                             <TextBlock Style="{StaticResource VersionSubtitle}" Text="Mayor estabilidad, diagnósticos más precisos y recuperación ante errores" />
                             <TextBlock Style="{StaticResource Bullet}" Text="• Reparación de red con diagnósticos más detallados." />
@@ -232,6 +248,9 @@
                             <TextBlock Style="{StaticResource Bullet}" Text="• Rotación automática de registros." />
                             <TextBlock Style="{StaticResource Bullet}" Text="• Mejoras generales de estabilidad." />
 
+                            <!--  ══════════════════════════════════════════════════════════════  -->
+                            <!--  v2.4.0 - El Yunque  -->
+                            <!--  ══════════════════════════════════════════════════════════════  -->
                             <TextBlock Style="{StaticResource VersionHeader}" Text="v2.4.0 — El Yunque" />
                             <TextBlock Style="{StaticResource VersionSubtitle}" Text="Herramientas avanzadas renovadas y nuevas funciones de seguridad" />
                             <TextBlock Style="{StaticResource Bullet}" Text="• Herramientas avanzadas renovada por completo: más de 60 comandos organizados por categoría, con buscador en vivo." />
@@ -240,6 +259,9 @@
                             <TextBlock Style="{StaticResource Bullet}" Text="• Nuevo reporte de batería con un clic, generado por el propio Windows y abierto en tu navegador." />
                             <TextBlock Style="{StaticResource Bullet}" Text="• Este historial de versiones, para no tener que salir de Mentum a revisar qué cambió." />
 
+                            <!--  ══════════════════════════════════════════════════════════════  -->
+                            <!--  v2.3.1 - Camino de la Forja  -->
+                            <!--  ══════════════════════════════════════════════════════════════  -->
                             <TextBlock Style="{StaticResource VersionHeader}" Text="v2.3.1 — Camino de la Forja" />
                             <TextBlock Style="{StaticResource VersionSubtitle}" Text="Corrige errores de ejecución de la 2.3.0 y afina funciones clave" />
                             <TextBlock Style="{StaticResource Bullet}" Text="• Reparar accesos directos ya no provoca crash: el escaneo maneja los permisos carpeta por carpeta." />
@@ -251,6 +273,9 @@
                             <TextBlock Style="{StaticResource Bullet}" Text="• La tarjeta Velocidad de red pasa a llamarse Actividad de red, para distinguirla de la prueba de velocidad." />
                             <TextBlock Style="{StaticResource Bullet}" Text="• Tema claro suavizado: de verde brillante a un tono crema cálido, más amable en sesiones largas." />
 
+                            <!--  ══════════════════════════════════════════════════════════════  -->
+                            <!--  v2.3.0 - Luz y precisión  -->
+                            <!--  ══════════════════════════════════════════════════════════════  -->
                             <TextBlock Style="{StaticResource VersionHeader}" Text="v2.3.0 — Luz y precisión" />
                             <TextBlock Style="{StaticResource VersionSubtitle}" Text="Claridad en la interfaz, seguridad reforzada y correcciones finas" />
                             <TextBlock Style="{StaticResource Bullet}" Text="• Tema claro/oscuro con botón ☀/🌙 en la barra de título. La preferencia se guarda en el registro de Windows." />
@@ -260,6 +285,9 @@
                             <TextBlock Style="{StaticResource Bullet}" Text="• Fix crítico: ya se vacía correctamente la papelera durante la limpieza profunda." />
                             <TextBlock Style="{StaticResource Bullet}" Text="• Corregido el desalineamiento de filas que dejaba fuera de la ventana la barra de progreso, el log y el pie, y las listas vacías de Información del sistema." />
 
+                            <!--  ══════════════════════════════════════════════════════════════  -->
+                            <!--  v2.2.0 - Corte de precisión  -->
+                            <!--  ══════════════════════════════════════════════════════════════  -->
                             <TextBlock Style="{StaticResource VersionHeader}" Text="v2.2.0 — Corte de precisión" />
                             <TextBlock Style="{StaticResource VersionSubtitle}" Text="Nuevas funciones, mejoras arquitectónicas y correcciones finas" />
                             <TextBlock Style="{StaticResource Bullet}" Text="• Limpieza profunda del sistema en 8 etapas: cleanmgr, caché de Windows Update, Temp, Prefetch, papelera y miniaturas." />
@@ -270,6 +298,9 @@
                             <TextBlock Style="{StaticResource Bullet}" Text="• Opciones avanzadas renovadas: sin comandos duplicados y con nuevas herramientas útiles." />
                             <TextBlock Style="{StaticResource Bullet}" Text="• ScrollBar personalizado integrado al diseño oscuro y ventana más alta (de 660 a 740 px) para ver mejor el log." />
 
+                            <!--  ══════════════════════════════════════════════════════════════  -->
+                            <!--  v2.1.0 - Horizonte Armónico  -->
+                            <!--  ══════════════════════════════════════════════════════════════  -->
                             <TextBlock Style="{StaticResource VersionHeader}" Text="v2.1.0 — Horizonte Armónico" />
                             <TextBlock Style="{StaticResource VersionSubtitle}" Text="Precisión técnica unida a un diseño renovado" />
                             <TextBlock Style="{StaticResource Bullet}" Text="• Versiones aisladas en AssemblyInfo.cs y corregido el error que trataba 2.0.0 como más nuevo que 2.0.0." />
@@ -279,6 +310,9 @@
                             <TextBlock Style="{StaticResource Bullet}" Text="• Barra de progreso verde en éxito y roja en error." />
                             <TextBlock Style="{StaticResource Bullet}" Text="• Alertas al terminar una ejecución: sonido según el resultado, restauración de la ventana y parpadeo en la barra de tareas." />
 
+                            <!--  ══════════════════════════════════════════════════════════════  -->
+                            <!--  v2.0.0 - Instalador y portable  -->
+                            <!--  ══════════════════════════════════════════════════════════════  -->
                             <TextBlock Style="{StaticResource VersionHeader}" Text="v2.0.0 — Instalador y portable" />
                             <TextBlock Style="{StaticResource VersionSubtitle}" Text="Primera versión oficial con interfaz visual en WPF" />
                             <TextBlock Style="{StaticResource Bullet}" Text="• Se deja atrás el .bat: Mentum se convierte en una aplicación de escritorio moderna." />
@@ -287,6 +321,9 @@
                             <TextBlock Style="{StaticResource Bullet}" Text="• Firma morada con enlaces a TikTok y Ko-fi, desde donde ya se puede apoyar el proyecto." />
                             <TextBlock Style="{StaticResource Bullet}" Text="• Proyecto de código abierto: el código fuente completo está disponible para revisarlo." />
 
+                            <!--  ══════════════════════════════════════════════════════════════  -->
+                            <!--  v1.2.4 - Primer Launcher en .exe  -->
+                            <!--  ══════════════════════════════════════════════════════════════  -->
                             <TextBlock Style="{StaticResource VersionHeader}" Text="v1.2.4 — Primer Launcher en .exe" />
                             <TextBlock Style="{StaticResource VersionSubtitle}" Text="Mentum recibe su nombre y su primer ejecutable" />
                             <TextBlock Style="{StaticResource Bullet}" Text="• Nace el nombre Mentum, a partir de mantenimiento y del sufijo latino -mentum (acción, efecto o proceso)." />

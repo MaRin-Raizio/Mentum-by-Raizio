@@ -1,36 +1,127 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!--  Fondos - crema cálido, tipo papel envejecido  -->
+    <!--  ═══ Fondos - crema cálido, tipo papel envejecido ═══  -->
     <SolidColorBrush x:Key="ThemeBgPrimary" Color="#F5F1E6" />
     <SolidColorBrush x:Key="ThemeBgSurface" Color="#ECE4D0" />
     <SolidColorBrush x:Key="ThemeBgCard" Color="#FAF7EE" />
     <SolidColorBrush x:Key="ThemeBgTitleBar" Color="#E8DFC4" />
+    <SolidColorBrush x:Key="ThemeBgSignature" Color="#E8DFC4" />
     <SolidColorBrush x:Key="ThemeBorder" Color="#8A7548" />
     <SolidColorBrush x:Key="ThemeBorderSubtle" Color="#D6C9A3" />
     <SolidColorBrush x:Key="ThemeBorderOuter" Color="#B3A06A" />
 
-    <!--  Texto  -->
+    <!--  ═══ Texto ═══  -->
     <SolidColorBrush x:Key="ThemeTextPrimary" Color="#2E2814" />
     <SolidColorBrush x:Key="ThemeTextMuted" Color="#7A6B45" />
     <SolidColorBrush x:Key="ThemeTextDim" Color="#A8996E" />
     <SolidColorBrush x:Key="ThemeTextAccent" Color="#5C4A1E" />
     <SolidColorBrush x:Key="ThemeTextSubtitle" Color="#7A6B45" />
 
-    <!--  Log  -->
+    <!--  ═══ Botones por tipo ═══  -->
+    <SolidColorBrush x:Key="ThemeBtnGreenBg" Color="#DCFCE7" />
+    <SolidColorBrush x:Key="ThemeBtnGreenBorder" Color="#16A34A" />
+    <SolidColorBrush x:Key="ThemeBtnGreenFg" Color="#15803D" />
+
+    <SolidColorBrush x:Key="ThemeBtnBlueBg" Color="#DBEAFE" />
+    <SolidColorBrush x:Key="ThemeBtnBlueBorder" Color="#2563EB" />
+    <SolidColorBrush x:Key="ThemeBtnBlueFg" Color="#1D4ED8" />
+
+    <SolidColorBrush x:Key="ThemeBtnAmberBg" Color="#FEF3C7" />
+    <SolidColorBrush x:Key="ThemeBtnAmberBorder" Color="#D97706" />
+    <SolidColorBrush x:Key="ThemeBtnAmberFg" Color="#B45309" />
+
+    <SolidColorBrush x:Key="ThemeBtnFeaturedBg" Color="#EDE9FE" />
+    <SolidColorBrush x:Key="ThemeBtnFeaturedBorder" Color="#7C3AED" />
+    <SolidColorBrush x:Key="ThemeBtnFeaturedFg" Color="#6D28D9" />
+
+    <SolidColorBrush x:Key="ThemeBtnNeutralBg" Color="#F3F4F6" />
+    <SolidColorBrush x:Key="ThemeBtnNeutralBorder" Color="#D1D5DB" />
+    <SolidColorBrush x:Key="ThemeBtnNeutralFg" Color="#4B5563" />
+
+    <SolidColorBrush x:Key="ThemeBtnRedBg" Color="#FEE2E2" />
+    <SolidColorBrush x:Key="ThemeBtnRedBorder" Color="#DC2626" />
+    <SolidColorBrush x:Key="ThemeBtnRedFg" Color="#B91C1C" />
+
+    <SolidColorBrush x:Key="ThemeBtnCancelBg" Color="#FED7AA" />
+    <SolidColorBrush x:Key="ThemeBtnCancelBorder" Color="#EA580C" />
+    <SolidColorBrush x:Key="ThemeBtnCancelFg" Color="#C2410C" />
+
+    <!--  ═══ Botones de titlebar ═══  -->
+    <SolidColorBrush x:Key="ThemeTitleBtnFg" Color="#15803D" />
+    <SolidColorBrush x:Key="ThemeTitleBtnHoverBg" Color="#D1FAE5" />
+    <SolidColorBrush x:Key="ThemeTitleBtnCloseFg" Color="#B91C1C" />
+    <SolidColorBrush x:Key="ThemeTitleBtnCloseHoverBg" Color="#FEE2E2" />
+
+    <!--  ═══ Logo ═══  -->
+    <SolidColorBrush x:Key="ThemeLogoBg" Color="#EDE9FE" />
+    <SolidColorBrush x:Key="ThemeLogoBorder" Color="#7C3AED" />
+
+    <!--  ═══ Log ═══  -->
     <SolidColorBrush x:Key="ThemeLogBg" Color="#F2ECDA" />
     <SolidColorBrush x:Key="ThemeLogFg" Color="#5C4A1E" />
 
-    <!--  ScrollBar  -->
+    <!--  ═══ ScrollBar ═══  -->
     <SolidColorBrush x:Key="ThemeScrollBg" Color="#E8DFC4" />
     <SolidColorBrush x:Key="ThemeScrollThumb" Color="#B3A06A" />
     <SolidColorBrush x:Key="ThemeScrollHover" Color="#8A7548" />
+    <SolidColorBrush x:Key="ThemeScrollDrag" Color="#6B5F35" />
 
-    <!--  Separadores  -->
+    <!--  ═══ Separadores ═══  -->
     <SolidColorBrush x:Key="ThemeSeparator" Color="#8A7548" />
 
-    <!--  Badge versión  -->
+    <!--  ═══ Badge versión ═══  -->
     <SolidColorBrush x:Key="ThemeBadgeBg" Color="#E8DFC4" />
     <SolidColorBrush x:Key="ThemeBadgeFg" Color="#5C4A1E" />
     <SolidColorBrush x:Key="ThemeBadgeBorder" Color="#8A7548" />
+
+    <!--  ═══ Progreso ═══  -->
+    <SolidColorBrush x:Key="ThemeProgressBg" Color="#E0D6B8" />
+    <SolidColorBrush x:Key="ThemeProgressFill" Color="#16A34A" />
+    <SolidColorBrush x:Key="ThemeProgressFail" Color="#DC2626" />
+    <SolidColorBrush x:Key="ThemeProgressBlue" Color="#2563EB" />
+    <SolidColorBrush x:Key="ThemeProgressPurple" Color="#7C3AED" />
+
+    <!--  ═══ Exportar ═══  -->
+    <SolidColorBrush x:Key="ThemeExportBg" Color="#DBEAFE" />
+    <SolidColorBrush x:Key="ThemeExportBorder" Color="#2563EB" />
+    <SolidColorBrush x:Key="ThemeExportFg" Color="#1D4ED8" />
+
+    <!--  ═══ Firma / Badges sociales ═══  -->
+    <SolidColorBrush x:Key="ThemeSignatureBg" Color="#E8DFC4" />
+    <SolidColorBrush x:Key="ThemeSignatureBorder" Color="#D6C9A3" />
+    <SolidColorBrush x:Key="ThemeSignatureText" Color="#7A6B45" />
+
+    <SolidColorBrush x:Key="ThemeTikTokBg" Color="#EDE9FE" />
+    <SolidColorBrush x:Key="ThemeTikTokBorder" Color="#7C3AED" />
+    <SolidColorBrush x:Key="ThemeTikTokFg" Color="#6D28D9" />
+    <SolidColorBrush x:Key="ThemeTikTokLink" Color="#7C3AED" />
+
+    <SolidColorBrush x:Key="ThemeKofiBg" Color="#FEF3C7" />
+    <SolidColorBrush x:Key="ThemeKofiBorder" Color="#D97706" />
+    <SolidColorBrush x:Key="ThemeKofiFg" Color="#B45309" />
+    <SolidColorBrush x:Key="ThemeKofiLink" Color="#D97706" />
+
+    <!--  ═══ VentanaAvanzada (morado) ═══  -->
+    <SolidColorBrush x:Key="ThemeAdvTitleBar" Color="#EDE9FE" />
+    <SolidColorBrush x:Key="ThemeAdvBorder" Color="#7C3AED" />
+    <SolidColorBrush x:Key="ThemeAdvAccent" Color="#7C3AED" />
+    <SolidColorBrush x:Key="ThemeAdvTitleText" Color="#6D28D9" />
+
+    <!--  ═══ VentanaChangelog (neutral) ═══  -->
+    <SolidColorBrush x:Key="ThemeChangelogTitleBar" Color="#F3F4F6" />
+    <SolidColorBrush x:Key="ThemeChangelogBorder" Color="#D1D5DB" />
+
+    <!--  ═══ VentanaInfoSistema (azul) ═══  -->
+    <SolidColorBrush x:Key="ThemeInfoTitleBar" Color="#DBEAFE" />
+    <SolidColorBrush x:Key="ThemeInfoBorder" Color="#2563EB" />
+    <SolidColorBrush x:Key="ThemeInfoAccent" Color="#1D4ED8" />
+
+    <!--  ═══ VentanaStartup (ámbar) ═══  -->
+    <SolidColorBrush x:Key="ThemeStartupTitleBar" Color="#FEF3C7" />
+    <SolidColorBrush x:Key="ThemeStartupBorder" Color="#D97706" />
+
+    <!--  ═══ Listas ═══  -->
+    <SolidColorBrush x:Key="ThemeListHoverBg" Color="#EFEAE0" />
+    <SolidColorBrush x:Key="ThemeListHoverFg" Color="#2E2814" />
 
 </ResourceDictionary>

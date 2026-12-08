@@ -7,7 +7,7 @@
     Height="660"
     MinHeight="620"
     AllowsTransparency="False"
-    Background="#0F1117"
+    Background="{DynamicResource ThemeBgPrimary}"
     FontFamily="Segoe UI"
     ResizeMode="CanMinimize"
     WindowStyle="None">
@@ -49,9 +49,9 @@
             x:Key="BtnGreen"
             BasedOn="{StaticResource BaseBtn}"
             TargetType="Button">
-            <Setter Property="Background" Value="#0D2318" />
-            <Setter Property="BorderBrush" Value="#166534" />
-            <Setter Property="Foreground" Value="#86EFAC" />
+            <Setter Property="Background" Value="{DynamicResource ThemeBtnGreenBg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ThemeBtnGreenBorder}" />
+            <Setter Property="Foreground" Value="{DynamicResource ThemeBtnGreenFg}" />
         </Style>
 
         <Style x:Key="TitleBtn" TargetType="Button">
@@ -59,6 +59,7 @@
             <Setter Property="Height" Value="28" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource ThemeInfoAccent}" />
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
@@ -72,7 +73,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#0D2318" />
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource ThemeBtnBlueBg}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -84,6 +85,7 @@
             x:Key="TitleBtnClose"
             BasedOn="{StaticResource TitleBtn}"
             TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTitleBtnCloseFg}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -95,7 +97,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#200F0F" />
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource ThemeTitleBtnCloseHoverBg}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -113,7 +115,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="ProgressBar">
                         <Border
-                            Background="#0D0F18"
+                            Background="{DynamicResource ThemeProgressBg}"
                             BorderThickness="0"
                             CornerRadius="5">
                             <Border x:Name="PART_Track" CornerRadius="5">
@@ -121,12 +123,9 @@
                                     <Rectangle
                                         x:Name="PART_Indicator"
                                         HorizontalAlignment="Left"
+                                        Fill="{DynamicResource ThemeProgressFill}"
                                         RadiusX="5"
-                                        RadiusY="5">
-                                        <Rectangle.Fill>
-                                            <SolidColorBrush Color="#22C55E" />
-                                        </Rectangle.Fill>
-                                    </Rectangle>
+                                        RadiusY="5" />
                                 </Grid>
                             </Border>
                         </Border>
@@ -145,7 +144,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="ProgressBar">
                         <Border
-                            Background="#0D0F18"
+                            Background="{DynamicResource ThemeProgressBg}"
                             BorderThickness="0"
                             CornerRadius="5">
                             <Border x:Name="PART_Track" CornerRadius="5">
@@ -153,12 +152,38 @@
                                     <Rectangle
                                         x:Name="PART_Indicator"
                                         HorizontalAlignment="Left"
+                                        Fill="{DynamicResource ThemeProgressBlue}"
                                         RadiusX="5"
-                                        RadiusY="5">
-                                        <Rectangle.Fill>
-                                            <SolidColorBrush Color="#3B82F6" />
-                                        </Rectangle.Fill>
-                                    </Rectangle>
+                                        RadiusY="5" />
+                                </Grid>
+                            </Border>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ProgressPurple" TargetType="ProgressBar">
+            <Setter Property="Height" Value="10" />
+            <Setter Property="Minimum" Value="0" />
+            <Setter Property="Maximum" Value="100" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Border
+                            Background="{DynamicResource ThemeProgressBg}"
+                            BorderThickness="0"
+                            CornerRadius="5">
+                            <Border x:Name="PART_Track" CornerRadius="5">
+                                <Grid>
+                                    <Rectangle
+                                        x:Name="PART_Indicator"
+                                        HorizontalAlignment="Left"
+                                        Fill="{DynamicResource ThemeProgressPurple}"
+                                        RadiusX="5"
+                                        RadiusY="5" />
                                 </Grid>
                             </Border>
                         </Border>
@@ -168,12 +193,12 @@
         </Style>
 
         <Style x:Key="DarkListBox" TargetType="ListBox">
-            <Setter Property="Background" Value="#080A0F" />
-            <Setter Property="BorderBrush" Value="#1E2130" />
+            <Setter Property="Background" Value="{DynamicResource ThemeBgCard}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ThemeBorderSubtle}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="FontFamily" Value="Consolas" />
             <Setter Property="FontSize" Value="12" />
-            <Setter Property="Foreground" Value="#9CA3AF" />
+            <Setter Property="Foreground" Value="{DynamicResource ThemeBtnNeutralFg}" />
             <Setter Property="Padding" Value="4" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -208,17 +233,17 @@
                                         CornerRadius="5">
                                         <TextBlock
                                             x:Name="txt"
-                                            Foreground="#9CA3AF"
+                                            Foreground="{DynamicResource ThemeBtnNeutralFg}"
                                             Text="{TemplateBinding Content}" />
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="itemBd" Property="Background" Value="#1C1F2B" />
-                                            <Setter TargetName="txt" Property="Foreground" Value="#D1D5DB" />
+                                            <Setter TargetName="itemBd" Property="Background" Value="{DynamicResource ThemeListHoverBg}" />
+                                            <Setter TargetName="txt" Property="Foreground" Value="{DynamicResource ThemeListHoverFg}" />
                                         </Trigger>
                                         <Trigger Property="IsSelected" Value="True">
-                                            <Setter TargetName="itemBd" Property="Background" Value="#0D2318" />
-                                            <Setter TargetName="txt" Property="Foreground" Value="#86EFAC" />
+                                            <Setter TargetName="itemBd" Property="Background" Value="{DynamicResource ThemeBtnGreenBg}" />
+                                            <Setter TargetName="txt" Property="Foreground" Value="{DynamicResource ThemeBtnGreenFg}" />
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -229,32 +254,9 @@
             </Setter>
         </Style>
 
-        <Style x:Key="ProgressPurple" TargetType="ProgressBar">
-            <Setter Property="Height" Value="10" />
-            <Setter Property="Minimum" Value="0" />
-            <Setter Property="Maximum" Value="100" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ProgressBar">
-                        <Border Background="#0D0F18" BorderThickness="0" CornerRadius="5">
-                            <Border x:Name="PART_Track" CornerRadius="5">
-                                <Grid>
-                                    <Rectangle x:Name="PART_Indicator" HorizontalAlignment="Left" RadiusX="5" RadiusY="5">
-                                        <Rectangle.Fill><SolidColorBrush Color="#A78BFA"/></Rectangle.Fill>
-                                    </Rectangle>
-                                </Grid>
-                            </Border>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
     </Window.Resources>
 
-    <Border BorderBrush="#1E3A5F" BorderThickness="1">
+    <Border BorderBrush="{DynamicResource ThemeInfoBorder}" BorderThickness="1">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="52" />
@@ -262,10 +264,9 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <!--  ══ BARRA DE TÍTULO (opción 2: fondo azul oscuro) ══  -->
             <Grid
                 Grid.Row="0"
-                Background="#0D1929"
+                Background="{DynamicResource ThemeInfoTitleBar}"
                 MouseDown="TitleBar_MouseDown">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -282,8 +283,8 @@
                         Width="36"
                         Height="36"
                         Margin="0,0,12,0"
-                        Background="#0D1929"
-                        BorderBrush="#93C5FD"
+                        Background="{DynamicResource ThemeInfoTitleBar}"
+                        BorderBrush="{DynamicResource ThemeInfoAccent}"
                         BorderThickness="1"
                         CornerRadius="8">
                         <TextBlock
@@ -296,13 +297,13 @@
                         <TextBlock
                             FontSize="14"
                             FontWeight="SemiBold"
-                            Foreground="#93C5FD"
+                            Foreground="{DynamicResource ThemeInfoAccent}"
                             LineHeight="16"
                             Text="Información del sistema" />
                         <TextBlock
                             FontFamily="Consolas"
                             FontSize="10"
-                            Foreground="#4B5563"
+                            Foreground="{DynamicResource ThemeTextMuted}"
                             LineHeight="14"
                             Text="datos en vivo · actualización cada 1s" />
                     </StackPanel>
@@ -317,13 +318,11 @@
                         Click="BtnMinimize_Click"
                         Content="—"
                         FontFamily="Consolas"
-                        Foreground="#93C5FD"
                         Style="{StaticResource TitleBtn}" />
                     <Button
                         Click="BtnRegresar_Click"
                         Content="✕"
                         FontFamily="Consolas"
-                        Foreground="#FCA5A5"
                         Style="{StaticResource TitleBtnClose}" />
                 </StackPanel>
             </Grid>
@@ -331,9 +330,8 @@
             <Rectangle
                 Grid.Row="1"
                 Height="1"
-                Fill="#1E3A5F" />
+                Fill="{DynamicResource ThemeInfoBorder}" />
 
-            <!--  ══ CONTENIDO ══  -->
             <Grid Grid.Row="2" Margin="22,14,22,14">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -357,8 +355,8 @@
                 <Border
                     Grid.Row="0"
                     Padding="14,10"
-                    Background="#080A0F"
-                    BorderBrush="#166534"
+                    Background="{DynamicResource ThemeBgCard}"
+                    BorderBrush="{DynamicResource ThemeBtnGreenBorder}"
                     BorderThickness="1"
                     CornerRadius="8">
                     <Grid>
@@ -376,7 +374,7 @@
                                 Grid.Column="0"
                                 FontSize="11"
                                 FontWeight="SemiBold"
-                                Foreground="#4B5563"
+                                Foreground="{DynamicResource ThemeTextMuted}"
                                 Text="USO DE CPU" />
                             <TextBlock
                                 x:Name="CpuLabel"
@@ -384,7 +382,7 @@
                                 FontFamily="Consolas"
                                 FontSize="13"
                                 FontWeight="Bold"
-                                Foreground="#4ADE80"
+                                Foreground="{DynamicResource ThemeLogFg}"
                                 Text="0%" />
                         </Grid>
                         <ProgressBar
@@ -398,8 +396,8 @@
                 <Border
                     Grid.Row="2"
                     Padding="14,10"
-                    Background="#080A0F"
-                    BorderBrush="#1E3A5F"
+                    Background="{DynamicResource ThemeBgCard}"
+                    BorderBrush="{DynamicResource ThemeBtnBlueBorder}"
                     BorderThickness="1"
                     CornerRadius="8">
                     <Grid>
@@ -417,14 +415,14 @@
                                 Grid.Column="0"
                                 FontSize="11"
                                 FontWeight="SemiBold"
-                                Foreground="#4B5563"
+                                Foreground="{DynamicResource ThemeTextMuted}"
                                 Text="USO DE RAM" />
                             <TextBlock
                                 x:Name="RamLabel"
                                 Grid.Column="1"
                                 FontFamily="Consolas"
                                 FontSize="11"
-                                Foreground="#93C5FD"
+                                Foreground="{DynamicResource ThemeBtnBlueFg}"
                                 Text="0 MB usados / 0 MB totales" />
                         </Grid>
                         <ProgressBar
@@ -434,12 +432,12 @@
                     </Grid>
                 </Border>
 
-                                <!--  Red  -->
+                <!--  Red  -->
                 <Border
                     Grid.Row="4"
                     Padding="14,10"
-                    Background="#080A0F"
-                    BorderBrush="#4B1D82"
+                    Background="{DynamicResource ThemeBgCard}"
+                    BorderBrush="{DynamicResource ThemeBtnFeaturedBorder}"
                     BorderThickness="1"
                     CornerRadius="8">
                     <Grid>
@@ -455,15 +453,24 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" FontSize="11" FontWeight="SemiBold"
-                                       Foreground="#4B5563" Text="ACTIVIDAD DE RED" />
-                            <TextBlock x:Name="NetLabel" Grid.Column="1"
-                                       FontFamily="Consolas" FontSize="11"
-                                       Foreground="#C4B5FD"
-                                       Text="&#x2193; 0.0 MB/s  &#x2191; 0.0 MB/s" />
+                            <TextBlock
+                                Grid.Column="0"
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource ThemeTextMuted}"
+                                Text="ACTIVIDAD DE RED" />
+                            <TextBlock
+                                x:Name="NetLabel"
+                                Grid.Column="1"
+                                FontFamily="Consolas"
+                                FontSize="11"
+                                Foreground="{DynamicResource ThemeBtnFeaturedFg}"
+                                Text="&#x2193; 0.0 MB/s  &#x2191; 0.0 MB/s" />
                         </Grid>
-                        <ProgressBar x:Name="NetBar" Grid.Row="2"
-                                     Style="{StaticResource ProgressPurple}" />
+                        <ProgressBar
+                            x:Name="NetBar"
+                            Grid.Row="2"
+                            Style="{StaticResource ProgressPurple}" />
                         <Grid Grid.Row="4">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
@@ -475,24 +482,24 @@
                                 Grid.Column="0"
                                 Height="28"
                                 Padding="10,0"
-                                Background="#1E1530"
-                                BorderBrush="#7C3AED"
+                                Background="{DynamicResource ThemeBtnFeaturedBg}"
+                                BorderBrush="{DynamicResource ThemeBtnFeaturedBorder}"
                                 BorderThickness="1"
                                 Click="BtnSpeedTest_Click"
                                 Cursor="Hand"
                                 FontFamily="Consolas"
                                 FontSize="11"
-                                Foreground="#C4B5FD"
+                                Foreground="{DynamicResource ThemeBtnFeaturedFg}"
                                 ToolTip="Mide la velocidad real de tu conexión a internet">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
                                         <Border
                                             x:Name="bd"
+                                            Padding="{TemplateBinding Padding}"
                                             Background="{TemplateBinding Background}"
                                             BorderBrush="{TemplateBinding BorderBrush}"
                                             BorderThickness="{TemplateBinding BorderThickness}"
-                                            CornerRadius="6"
-                                            Padding="{TemplateBinding Padding}">
+                                            CornerRadius="6">
                                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
                                         <ControlTemplate.Triggers>
@@ -510,41 +517,38 @@
                             <TextBlock
                                 x:Name="SpeedTestResult"
                                 Grid.Column="2"
-                                VerticalAlignment="Center"
                                 HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
                                 FontFamily="Consolas"
                                 FontSize="11"
-                                Foreground="#6B7280"
+                                Foreground="{DynamicResource ThemeTextMuted}"
                                 Text="Sin probar aún" />
                         </Grid>
                     </Grid>
                 </Border>
 
-                <!--  Discos label  -->
-                        <TextBlock
+                <TextBlock
                     Grid.Row="6"
                     FontSize="10"
                     FontWeight="SemiBold"
-                    Foreground="#4B5563"
+                    Foreground="{DynamicResource ThemeTextMuted}"
                     Text="ESPACIO EN DISCOS" />
                 <ListBox
                     x:Name="DiskList"
                     Grid.Row="8"
                     Style="{StaticResource DarkListBox}" />
 
-                <!--  Detalles label  -->
-                         <TextBlock
+                <TextBlock
                     Grid.Row="10"
                     FontSize="10"
                     FontWeight="SemiBold"
-                    Foreground="#4B5563"
+                    Foreground="{DynamicResource ThemeTextMuted}"
                     Text="DETALLES DEL SISTEMA" />
                 <ListBox
                     x:Name="SystemDetailsList"
                     Grid.Row="12"
                     Style="{StaticResource DarkListBox}" />
 
-                <!--  Botón  -->
                 <Button
                     Grid.Row="14"
                     Width="240"

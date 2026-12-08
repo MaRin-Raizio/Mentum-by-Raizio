@@ -1,147 +1,184 @@
 ﻿using System;
-using System.Windows;
-using System.Linq;
 using System.Net.Http;
 using System.Reflection;
 using System.Text.Json;
 using System.Threading.Tasks;
+using System.Windows;
 
 namespace MentumLauncher
 {
-    class UpdateChecker
+    public static class UpdateChecker
     {
+        private const string GitHubApiUrl =
+            "https://api.github.com/repos/MaRin-Raizio/Mentum-by-Raizio/releases/latest";
+
+        private static readonly HttpClient _client = new HttpClient
+        {
+            Timeout = TimeSpan.FromSeconds(10)
+        };
+
+        // No consultar más de una vez cada 24 h para respetar el rate limit
+        // público de GitHub (60 req/hora sin token).
+        private static readonly TimeSpan CacheDuration = TimeSpan.FromHours(24);
+
         public static string GetInformationalVersion()
-        {
-            var assembly = Assembly.GetExecutingAssembly();
-            var attribute = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>();
-            return attribute?.InformationalVersion ?? "0.0.0";
-        }
-
-        static string ExtractNumericVersion(string version)
-        {
-            if (string.IsNullOrEmpty(version)) return "0.0.0";
-
-            if (version.StartsWith("v", StringComparison.OrdinalIgnoreCase))
-                version = version.Substring(1);
-
-            int dashIndex = version.IndexOf('-');
-            if (dashIndex >= 0)
-                version = version.Substring(0, dashIndex);
-
-            return version;
-        }
-
-        static bool IsRemoteNewer(string local, string remote)
-        {
-            var localParts = local.Split('.').Select(int.Parse).ToArray();
-            var remoteParts = remote.Split('.').Select(int.Parse).ToArray();
-
-            for (int i = 0; i < Math.Min(localParts.Length, remoteParts.Length); i++)
-            {
-                if (remoteParts[i] > localParts[i]) return true;
-                if (remoteParts[i] < localParts[i]) return false;
-            }
-
-            return remoteParts.Length > localParts.Length;
-        }
-
-        public static void CheckUpdate(string currentVersion, string latestVersion, string releaseUrl, Window owner)
-        {
-            var local = ExtractNumericVersion(currentVersion);
-            var remote = ExtractNumericVersion(latestVersion);
-
-            if (IsRemoteNewer(local, remote))
-            {
-                // Hay actualización disponible — pregunta Sí/No
-                var dlgUpdate = new VentanaMensaje(
-                    titulo: "Mentum — Un nuevo horizonte",
-                    mensaje: $"Mentum ha seguido su curso y una nueva versión ha nacido ({remote}).\n\n" +
-                                      "Cada chispa que se enciende nos recuerda que el futuro se construye juntos.\n\n" +
-                                      "¿Deseas abrir la senda hacia la actualización y ser parte de este horizonte compartido?",
-                    tipo: MensajeTipo.Info,
-                    mostrarCancelar: true
-                );
-                dlgUpdate.Owner = owner;
-                dlgUpdate.ShowDialog();
-                bool confirmar = dlgUpdate.Confirmado;
-
-                if (confirmar)
-                {
-                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-                    {
-                        FileName = releaseUrl,
-                        UseShellExecute = true
-                    });
-                }
-            }
-            else if (local == remote)
-            {
-                // Versión al día
-                var dlgOk = new VentanaMensaje(
-                    titulo: "Mentum — La luz compartida",
-                    mensaje: "Mentum y tu camino están en armonía.\n\n" +
-                                     "La chispa que llevas es la misma que ilumina a la comunidad.\n" +
-                                     "Gracias por ser parte de este viaje donde cada paso fortalece el futuro que soñamos.",
-                    tipo: MensajeTipo.Exito,
-                    mostrarCancelar: false
-                );
-                dlgOk.Owner = owner;
-                dlgOk.ShowDialog();
-            }
-            else
-            {
-                // Versión más nueva que la publicada (beta/dev)
-                var dlgBeta = new VentanaMensaje(
-                    titulo: "Mentum — El sendero anticipado",
-                    mensaje: $"Tu versión ({local}) es más reciente que la última publicada ({remote}).\n\n" +
-                                      "Estás caminando con una chispa que aún no se ha compartido con el mundo.\n" +
-                                      "Gracias por encender el futuro de Mentum antes de que llegue al horizonte común.",
-                    tipo: MensajeTipo.Advertencia,
-                    mostrarCancelar: false
-                );
-                dlgBeta.Owner = owner;
-                dlgBeta.ShowDialog();
-            }
-        }
-
-        public static async Task CheckForUpdatesAsync(Window owner)
         {
             try
             {
-                string currentVersion = GetInformationalVersion();
-                (string latestVersion, string releaseUrl) = await GetLatestVersionFromGitHub();
-                CheckUpdate(currentVersion, latestVersion, releaseUrl, owner);
+                var assembly = Assembly.GetExecutingAssembly();
+                var attr = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>();
+
+                if (attr != null && !string.IsNullOrWhiteSpace(attr.InformationalVersion))
+                {
+                    return attr.InformationalVersion.Split('+')[0];
+                }
+
+                return assembly.GetName().Version?.ToString(3) ?? "2.5.0";
             }
-            catch (Exception)
+            catch
             {
-                // Error de conexión
-                var dlgErr = new VentanaMensaje(
-                    titulo: "Mentum — La senda continúa",
-                    mensaje: "Mentum buscó señales en el horizonte, pero la conexión se desvaneció.\n\n" +
-                                     "Tu camino sigue iluminado con la chispa que ya llevas.\n" +
-                                     "Gracias por mantener viva la esperanza de futuros compartidos.",
-                    tipo: MensajeTipo.Error,
-                    mostrarCancelar: false
-                );
-                dlgErr.Owner = owner;
-                dlgErr.ShowDialog();
+                return "2.5.0";
             }
         }
 
-        private static async Task<(string, string)> GetLatestVersionFromGitHub()
+        /// <summary>
+        /// Consulta el último release y muestra una ventana con el resultado.
+        /// El parámetro 'silent' se mantiene por compatibilidad, pero ahora
+        /// la ventana se muestra siempre.
+        /// </summary>
+        public static async Task CheckForUpdatesAsync(Window owner, bool silent = false)
         {
-            using var client = new HttpClient();
-            client.DefaultRequestHeaders.Add("User-Agent", "MentumLauncher");
+            try
+            {
+                // ═══ CACHÉ DESACTIVADA ═══
+                // Comentamos esta línea para que SIEMPRE consulte a GitHub
+                // al abrir Mentum, sin importar cuántas veces se abra en el día.
+                // if (!await ShouldCheckAsync()) return;
 
-            var response = await client.GetStringAsync(
-                "https://api.github.com/repos/MaRin-Raizio/Mentum-by-Raizio/releases/latest");
+                _client.DefaultRequestHeaders.UserAgent.Clear();
+                _client.DefaultRequestHeaders.UserAgent.ParseAdd("MentumLauncher/2.5.0");
 
-            using var doc = JsonDocument.Parse(response);
+                using var response = await _client.GetAsync(GitHubApiUrl);
+                if (!response.IsSuccessStatusCode) return;
 
-            string? rawVersion = doc.RootElement.GetProperty("tag_name").GetString();
-            string? releaseUrl = doc.RootElement.GetProperty("html_url").GetString();
+                string json = await response.Content.ReadAsStringAsync();
+                using var doc = JsonDocument.Parse(json);
+                var root = doc.RootElement;
 
-            return (rawVersion ?? "0.0.0", releaseUrl ?? "");
+                if (!root.TryGetProperty("tag_name", out var tagEl)) return;
+                string tagName = tagEl.GetString() ?? "";
+                string versionStr = tagName.TrimStart('v', 'V');
+
+                string htmlUrl = root.TryGetProperty("html_url", out var urlEl)
+                    ? urlEl.GetString() ?? ""
+                    : "https://github.com/MaRin-Raizio/Mentum-by-Raizio/releases";
+
+                if (!Version.TryParse(versionStr, out var latestVersion)) return;
+
+                string currentVersionStr = GetInformationalVersion();
+                if (!Version.TryParse(currentVersionStr, out var currentVersion))
+                    currentVersion = new Version(0, 0, 0);
+
+                await SaveLastCheckAsync();
+
+                int comparison = latestVersion.CompareTo(currentVersion);
+
+                if (comparison == 0)
+                {
+                    // ═══ 1. Versión exacta (Estás al día) ═══
+                    await Application.Current.Dispatcher.InvokeAsync(() =>
+                    {
+                        VentanaMensaje.Mostrar(
+                            "Mentum — La luz compartida",
+                            "Mentum y tu camino están en armonía.\n\n" +
+                            $"Tienes la última versión estable (v{currentVersionStr}).\n\n" +
+                            "La chispa que llevas es la misma que ilumina a la comunidad. " +
+                            "Gracias por ser parte de este viaje donde cada paso fortalece el futuro que soñamos.",
+                            MensajeTipo.Exito);
+                    });
+                }
+                else if (comparison < 0)
+                {
+                    // ═══ 2. Versión de desarrollo (Tu versión es más nueva) ═══
+                    await Application.Current.Dispatcher.InvokeAsync(() =>
+                    {
+                        VentanaMensaje.Mostrar(
+                            "Mentum — Forjando el futuro",
+                            "El yunque sigue caliente y tú estás un paso adelante.\n\n" +
+                            $"Estás usando una versión de desarrollo (v{currentVersionStr}).\n" +
+                            $"La última versión publicada es la v{versionStr}.\n\n" +
+                            "Gracias por formar parte de esta forja invisible. " +
+                            "Tu prueba y tu paciencia son el fuego que hace posible lo que pronto verá la luz.",
+                            MensajeTipo.Info);
+                    });
+                }
+                else
+                {
+                    // ═══ 3. Actualización disponible (GitHub es más nuevo) ═══
+                    await Application.Current.Dispatcher.InvokeAsync(() =>
+                    {
+                        var confirm = new VentanaMensaje(
+                            titulo: "Mentum — Un nuevo horizonte",
+                            mensaje:
+                                "Hay un nuevo capítulo esperando por ti.\n\n" +
+                                $"Tu versión actual: v{currentVersionStr}\n" +
+                                $"Nueva versión: v{versionStr}\n\n" +
+                                "La forja continúa y este viaje aún tiene más luz que compartir. " +
+                                "¿Deseas abrir la página de descarga en GitHub?",
+                            tipo: MensajeTipo.Info,
+                            mostrarCancelar: true);
+                        confirm.Owner = owner;
+                        confirm.ShowDialog();
+
+                        if (confirm.Confirmado && !string.IsNullOrWhiteSpace(htmlUrl))
+                        {
+                            try
+                            {
+                                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                                {
+                                    FileName = htmlUrl,
+                                    UseShellExecute = true
+                                });
+                            }
+                            catch { }
+                        }
+                    });
+                }
+            }
+            catch
+            {
+                // Silencioso ante errores de red para no molestar al usuario.
+            }
         }
+
+        private static async Task<bool> ShouldCheckAsync()
+        {
+            try
+            {
+                string path = GetCachePath();
+                if (!System.IO.File.Exists(path)) return true;
+                string content = await System.IO.File.ReadAllTextAsync(path);
+                if (DateTime.TryParse(content, out var last))
+                    return DateTime.Now - last > CacheDuration;
+            }
+            catch { }
+            return true;
+        }
+
+        private static async Task SaveLastCheckAsync()
+        {
+            try
+            {
+                string path = GetCachePath();
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
+                await System.IO.File.WriteAllTextAsync(path, DateTime.Now.ToString("o"));
+            }
+            catch { }
+        }
+
+        private static string GetCachePath() =>
+            System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "Mentum", "update-cache.txt");
     }
 }

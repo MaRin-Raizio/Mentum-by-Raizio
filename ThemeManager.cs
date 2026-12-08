@@ -8,21 +8,21 @@ namespace MentumLauncher
         private static bool _isDark = true;
         public static bool IsDark => _isDark;
 
+        private const string DarkFile = "ThemeDark.xaml";
+        private const string LightFile = "ThemeLight.xaml";
+
         public static void Apply(bool dark)
         {
             _isDark = dark;
-            var uri = new Uri(
-                dark ? "ThemeDark.xaml" : "ThemeLight.xaml",
-                UriKind.Relative);
-
+            var uri = new Uri(dark ? DarkFile : LightFile, UriKind.Relative);
             var dict = new ResourceDictionary { Source = uri };
 
-            // Reemplaza el diccionario de tema actual
             var merged = Application.Current.Resources.MergedDictionaries;
             for (int i = merged.Count - 1; i >= 0; i--)
             {
                 var src = merged[i].Source?.OriginalString ?? "";
-                if (src.Contains("ThemeDark") || src.Contains("ThemeLight"))
+                if (src.EndsWith(DarkFile, StringComparison.OrdinalIgnoreCase) ||
+                    src.EndsWith(LightFile, StringComparison.OrdinalIgnoreCase))
                 {
                     merged.RemoveAt(i);
                     break;
@@ -30,7 +30,6 @@ namespace MentumLauncher
             }
             merged.Add(dict);
 
-            // Guarda preferencia en registro
             try
             {
                 using var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(
@@ -46,8 +45,7 @@ namespace MentumLauncher
             {
                 using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
                     @"SOFTWARE\MentumLauncher");
-                var val = key?.GetValue("Theme")?.ToString();
-                return val != "light"; // default dark
+                return key?.GetValue("Theme")?.ToString() != "light";
             }
             catch { return true; }
         }

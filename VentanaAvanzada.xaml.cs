@@ -11,7 +11,6 @@ using System.Windows.Input;
 
 namespace MentumLauncher
 {
-    // ══ Modelo de una fila de la lista: encabezado de sección o comando ══
     public class CommandEntry
     {
         public bool IsHeader { get; set; }
@@ -19,9 +18,6 @@ namespace MentumLauncher
         public string Category { get; set; } = "";
         public string Command { get; set; } = "";
         public string Description { get; set; } = "";
-
-        // Comandos que abren su propia ventana (winver, msinfo32, dxdiag, etc.)
-        // no deben capturarse ni bloquear Mentum mientras el usuario los usa.
         public bool IsGuiApp { get; set; }
     }
 
@@ -30,12 +26,8 @@ namespace MentumLauncher
         private MainWindow _mainWindow;
         private List<CommandEntry> _master = new List<CommandEntry>();
 
-        // El aviso de modo avanzado solo se muestra una vez por sesión de
-        // Mentum, sin importar cuántas veces se abra esta ventana.
         private static bool _warningShownThisSession = false;
 
-        // Palabras clave que indican que el equipo necesita reiniciarse
-        // para que un cambio se aplique por completo.
         private static readonly string[] RebootKeywords = {
             "restart", "reboot", "reinici", "se reiniciar",
             "next time the system starts", "next time windows starts",
@@ -57,11 +49,6 @@ namespace MentumLauncher
                 BuildCommandList();
                 ApplyFilter("");
 
-                // El aviso se muestra en Loaded, no aquí: asignar Owner a
-                // una ventana que todavía no se ha mostrado (ShowDialog aún
-                // no se ha llamado sobre esta misma ventana) lanza
-                // "No se puede establecer la propiedad Owner en una Window
-                // que no se ha mostrado previamente."
                 this.Loaded += VentanaAvanzada_Loaded;
             }
             catch (Exception ex)
@@ -97,7 +84,6 @@ namespace MentumLauncher
             aviso.ShowDialog();
         }
 
-        // ══ Lista maestra de comandos, organizada por categoría ══
         private void BuildCommandList()
         {
             var list = new List<CommandEntry>();
@@ -134,6 +120,8 @@ namespace MentumLauncher
             Cmd("cleanmgr /d C:", "abre el liberador de espacio en disco para C:");
             Cmd(@"rd /s /q %systemroot%\SoftwareDistribution\Download", "limpia caché de Windows Update");
             Cmd(@"del /q /f /s %TEMP%\*", "limpieza rápida de archivos temporales");
+            // NUEVO COMANDO
+            Cmd("takeown /f C:\\Windows.old /r /d y & icacls C:\\Windows.old /grant *S-1-5-32-544:F /t & rd /s /q C:\\Windows.old", "elimina la instalación anterior de Windows (libera GB, tarda)");
             Cmd("wevtutil cl Application", "limpia el registro de eventos de aplicación");
 
             Header("RED");
@@ -191,8 +179,6 @@ namespace MentumLauncher
             _master = list;
         }
 
-        // ══ Filtro de búsqueda: conserva encabezados solo si su sección
-        //    tiene al menos un comando que coincide ══
         private void ApplyFilter(string query)
         {
             query = (query ?? "").Trim();
@@ -213,7 +199,6 @@ namespace MentumLauncher
                 {
                     if (entry.IsHeader)
                     {
-                        // cerrar la categoría anterior
                         if (pendingHeader != null && categoryHasMatch)
                             visible.Add(pendingHeader);
 
@@ -256,8 +241,6 @@ namespace MentumLauncher
             BtnEjecutar.IsEnabled = ListaComandos.SelectedItem is CommandEntry entry && entry.IsCommand;
         }
 
-        //botones nuevos 
-
         private void TitleBar_MouseDown(object sender, MouseButtonEventArgs e)
         {
             if (e.ButtonState == MouseButtonState.Pressed)
@@ -269,13 +252,6 @@ namespace MentumLauncher
             this.WindowState = WindowState.Minimized;
         }
 
-        // ══ Ejecutar el comando seleccionado ══
-        // Reescrito como async para no congelar Mentum mientras el comando
-        // corre — antes se ejecutaba de forma síncrona en el hilo de UI,
-        // lo cual dejaba la ventana completamente inmóvil, especialmente
-        // grave con comandos que abren su propia ventana (winver, dxdiag,
-        // msinfo32, eventvwr), donde Mentum se quedaba "congelado" hasta
-        // que el usuario cerraba esa otra ventana.
         private async void BtnEjecutar_Click(object sender, RoutedEventArgs e)
         {
             if (!(ListaComandos.SelectedItem is CommandEntry entry) || entry.IsHeader)
@@ -304,8 +280,6 @@ namespace MentumLauncher
             }
         }
 
-        // Para comandos que abren su propia ventana: se lanzan y no se
-        // espera a que el usuario los cierre, así Mentum sigue respondiendo.
         private Task LaunchGuiAppAsync(string comando)
         {
             try
@@ -328,8 +302,6 @@ namespace MentumLauncher
             return Task.CompletedTask;
         }
 
-        // Para comandos normales: se ejecutan de forma asíncrona y se
-        // captura su salida, igual que en la ventana principal.
         private async Task RunCapturedCommandAsync(string comando)
         {
             Process? process = null;
@@ -353,8 +325,6 @@ namespace MentumLauncher
 
                 process.Start();
 
-                // Alimenta "Y" por si el comando pregunta algo por consola
-                // (p. ej. confirmaciones); se ignora sin efecto si no aplica.
                 try { await process.StandardInput.WriteLineAsync("Y"); }
                 catch { }
                 finally { try { process.StandardInput.Close(); } catch { } }
@@ -379,7 +349,6 @@ namespace MentumLauncher
             }
         }
 
-        // Cerrar ventana avanzada y regresar al menú principal
         private void BtnCerrar_Click(object sender, RoutedEventArgs e)
         {
             this.Close();

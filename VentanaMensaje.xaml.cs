@@ -4,131 +4,129 @@ using System.Windows.Input;
 
 namespace MentumLauncher
 {
-    // Tipos de ícono disponibles
     public enum MensajeTipo
     {
-        Info,       // ℹ morado
-        Exito,      // ✅ verde
-        Advertencia,// ⚠️ ámbar
-        Error,      // ❌ rojo
-        Despedida   // 💙 especial para el cierre
+        Info,
+        Exito,
+        Advertencia,
+        Error,
+        Peligro, // NUEVO
+        Despedida
     }
 
     public partial class VentanaMensaje : Window
     {
-        // Resultado del diálogo (para ventanas Sí/No)
         public bool Confirmado { get; private set; } = false;
 
         public VentanaMensaje(
             string titulo,
             string mensaje,
             MensajeTipo tipo = MensajeTipo.Info,
-            bool mostrarCancelar = false)
+            bool mostrarCancelar = false,
+            string textoAceptar = "Aceptar",
+            string textoCancelar = "Cancelar")
         {
             InitializeComponent();
 
-            TitleText.Text   = titulo;
+            TitleText.Text = titulo;
             MessageText.Text = mensaje;
 
             AplicarTipo(tipo);
-            ConstruirBotones(mostrarCancelar);
+            ConstruirBotones(mostrarCancelar, textoAceptar, textoCancelar);
         }
 
         private void AplicarTipo(MensajeTipo tipo)
         {
+            Border iconBorder = (Border)BigIcon.Parent;
+
             switch (tipo)
             {
                 case MensajeTipo.Exito:
-                    BigIcon.Text      = "✅";
-                    IconText.Text     = "✅";
-                    BigIcon.Foreground  = System.Windows.Media.Brushes.Transparent;
-                    // borde verde
-                    ((System.Windows.Controls.Border)BigIcon.Parent).BorderBrush =
-                        new System.Windows.Media.SolidColorBrush(
-                            System.Windows.Media.Color.FromRgb(0x16, 0x65, 0x34));
-                    ((System.Windows.Controls.Border)BigIcon.Parent).Background =
-                        new System.Windows.Media.SolidColorBrush(
-                            System.Windows.Media.Color.FromRgb(0x0D, 0x23, 0x18));
+                    BigIcon.Text = "✅";
+                    IconText.Text = "✅";
+                    iconBorder.SetResourceReference(Border.BorderBrushProperty, "ThemeBtnGreenBorder");
+                    iconBorder.SetResourceReference(Border.BackgroundProperty, "ThemeBtnGreenBg");
                     break;
 
                 case MensajeTipo.Advertencia:
-                    BigIcon.Text  = "⚠️";
+                    BigIcon.Text = "⚠️";
                     IconText.Text = "⚠️";
-                    ((System.Windows.Controls.Border)BigIcon.Parent).BorderBrush =
-                        new System.Windows.Media.SolidColorBrush(
-                            System.Windows.Media.Color.FromRgb(0x78, 0x35, 0x0F));
-                    ((System.Windows.Controls.Border)BigIcon.Parent).Background =
-                        new System.Windows.Media.SolidColorBrush(
-                            System.Windows.Media.Color.FromRgb(0x1C, 0x14, 0x08));
+                    iconBorder.SetResourceReference(Border.BorderBrushProperty, "ThemeBtnAmberBorder");
+                    iconBorder.SetResourceReference(Border.BackgroundProperty, "ThemeBtnAmberBg");
                     break;
 
                 case MensajeTipo.Error:
-                    BigIcon.Text  = "❌";
+                    BigIcon.Text = "❌";
                     IconText.Text = "❌";
-                    ((System.Windows.Controls.Border)BigIcon.Parent).BorderBrush =
-                        new System.Windows.Media.SolidColorBrush(
-                            System.Windows.Media.Color.FromRgb(0x7F, 0x1D, 0x1D));
-                    ((System.Windows.Controls.Border)BigIcon.Parent).Background =
-                        new System.Windows.Media.SolidColorBrush(
-                            System.Windows.Media.Color.FromRgb(0x20, 0x0F, 0x0F));
+                    iconBorder.SetResourceReference(Border.BorderBrushProperty, "ThemeBtnRedBorder");
+                    iconBorder.SetResourceReference(Border.BackgroundProperty, "ThemeBtnRedBg");
+                    break;
+
+                case MensajeTipo.Peligro: // NUEVO DISEÑO ROJO
+                    BigIcon.Text = "🚨";
+                    IconText.Text = "🚨";
+                    iconBorder.SetResourceReference(Border.BorderBrushProperty, "ThemeBtnRedBorder");
+                    iconBorder.SetResourceReference(Border.BackgroundProperty, "ThemeBtnRedBg");
                     break;
 
                 case MensajeTipo.Despedida:
-                    BigIcon.Text  = "💙";
+                    BigIcon.Text = "💙";
                     IconText.Text = "💙";
+                    iconBorder.SetResourceReference(Border.BorderBrushProperty, "ThemeLogoBorder");
+                    iconBorder.SetResourceReference(Border.BackgroundProperty, "ThemeLogoBg");
                     break;
 
                 default: // Info
-                    BigIcon.Text  = "ℹ";
+                    BigIcon.Text = "ℹ";
                     IconText.Text = "ℹ";
+                    iconBorder.SetResourceReference(Border.BorderBrushProperty, "ThemeLogoBorder");
+                    iconBorder.SetResourceReference(Border.BackgroundProperty, "ThemeLogoBg");
                     break;
             }
         }
 
-        private void ConstruirBotones(bool mostrarCancelar)
+        private void ConstruirBotones(bool mostrarCancelar, string textoAceptar, string textoCancelar)
         {
             if (mostrarCancelar)
             {
-                // Botón Sí (verde)
                 var btnSi = new Button
                 {
-                    Content = "Sí, actualizar",
-                    Style   = (Style)FindResource("BtnGreen"),
-                    Margin  = new Thickness(0, 0, 8, 0)
+                    Content = textoAceptar,
+                    Style = (Style)FindResource("BtnGreen"),
+                    Margin = new Thickness(0, 0, 8, 0)
                 };
                 btnSi.Click += (s, e) => { Confirmado = true; this.Close(); };
                 ButtonPanel.Children.Add(btnSi);
 
-                // Botón No (neutro)
                 var btnNo = new Button
                 {
-                    Content = "Ahora no",
-                    Style   = (Style)FindResource("BtnNeutral")
+                    Content = textoCancelar,
+                    Style = (Style)FindResource("BtnNeutral")
                 };
                 btnNo.Click += (s, e) => { Confirmado = false; this.Close(); };
                 ButtonPanel.Children.Add(btnNo);
             }
             else
             {
-                // Solo Aceptar (verde)
                 var btnOk = new Button
                 {
-                    Content = "Aceptar",
-                    Style   = (Style)FindResource("BtnGreen")
+                    Content = textoAceptar,
+                    Style = (Style)FindResource("BtnGreen")
                 };
                 btnOk.Click += (s, e) => this.Close();
                 ButtonPanel.Children.Add(btnOk);
             }
         }
 
-        // Método estático para mostrar fácilmente desde cualquier parte
         public static bool Mostrar(
             string titulo,
             string mensaje,
             MensajeTipo tipo = MensajeTipo.Info,
-            bool pregunta = false)
+            bool pregunta = false,
+            string textoAceptar = "Aceptar",
+            string textoCancelar = "Cancelar")
         {
-            var ventana = new VentanaMensaje(titulo, mensaje, tipo, pregunta);
+            var ventana = new VentanaMensaje(titulo, mensaje, tipo, pregunta, textoAceptar, textoCancelar);
             ventana.ShowDialog();
             return ventana.Confirmado;
         }

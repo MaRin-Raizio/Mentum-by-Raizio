@@ -8,7 +8,7 @@
     Height="640"
     MinHeight="560"
     AllowsTransparency="False"
-    Background="#0F1117"
+    Background="{DynamicResource ThemeBgPrimary}"
     FontFamily="Segoe UI"
     ResizeMode="CanMinimize"
     WindowStyle="None">
@@ -55,17 +55,17 @@
             x:Key="BtnGreen"
             BasedOn="{StaticResource BaseBtn}"
             TargetType="Button">
-            <Setter Property="Background" Value="#0D2318" />
-            <Setter Property="BorderBrush" Value="#166534" />
-            <Setter Property="Foreground" Value="#86EFAC" />
+            <Setter Property="Background" Value="{DynamicResource ThemeBtnGreenBg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ThemeBtnGreenBorder}" />
+            <Setter Property="Foreground" Value="{DynamicResource ThemeBtnGreenFg}" />
         </Style>
         <Style
             x:Key="BtnRed"
             BasedOn="{StaticResource BaseBtn}"
             TargetType="Button">
-            <Setter Property="Background" Value="#200F0F" />
-            <Setter Property="BorderBrush" Value="#7F1D1D" />
-            <Setter Property="Foreground" Value="#FCA5A5" />
+            <Setter Property="Background" Value="{DynamicResource ThemeBtnRedBg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ThemeBtnRedBorder}" />
+            <Setter Property="Foreground" Value="{DynamicResource ThemeBtnRedFg}" />
         </Style>
 
         <Style x:Key="TitleBtn" TargetType="Button">
@@ -73,6 +73,7 @@
             <Setter Property="Height" Value="28" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource ThemeAdvAccent}" />
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
@@ -86,7 +87,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#1E1530" />
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource ThemeBtnFeaturedBg}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -98,6 +99,7 @@
             x:Key="TitleBtnClose"
             BasedOn="{StaticResource TitleBtn}"
             TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTitleBtnCloseFg}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -109,7 +111,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#200F0F" />
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource ThemeTitleBtnCloseHoverBg}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -117,12 +119,11 @@
             </Setter>
         </Style>
 
-        <!--  Buscador  -->
         <Style x:Key="SearchBox" TargetType="TextBox">
-            <Setter Property="Background" Value="#080A0F" />
-            <Setter Property="Foreground" Value="#D1D5DB" />
-            <Setter Property="CaretBrush" Value="#A78BFA" />
-            <Setter Property="BorderBrush" Value="#1E2130" />
+            <Setter Property="Background" Value="{DynamicResource ThemeBgCard}" />
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimary}" />
+            <Setter Property="CaretBrush" Value="{DynamicResource ThemeAdvAccent}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ThemeBorderSubtle}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="FontFamily" Value="Consolas" />
             <Setter Property="FontSize" Value="12" />
@@ -135,21 +136,23 @@
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="7">
-                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                            <ScrollViewer
+                                x:Name="PART_ContentHost"
+                                Margin="{TemplateBinding Padding}"
+                                VerticalAlignment="Center" />
                         </Border>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
 
-        <!--  Lista con soporte de encabezados de sección  -->
         <Style x:Key="DarkListBox" TargetType="ListBox">
-            <Setter Property="Background" Value="#080A0F" />
-            <Setter Property="BorderBrush" Value="#1E2130" />
+            <Setter Property="Background" Value="{DynamicResource ThemeBgCard}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ThemeBorderSubtle}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="FontFamily" Value="Consolas" />
             <Setter Property="FontSize" Value="12" />
-            <Setter Property="Foreground" Value="#9CA3AF" />
+            <Setter Property="Foreground" Value="{DynamicResource ThemeBtnNeutralFg}" />
             <Setter Property="Padding" Value="4" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -171,21 +174,19 @@
                 <Setter.Value>
                     <DataTemplate DataType="{x:Type local:CommandEntry}">
                         <Grid>
-                            <!--  Encabezado de sección  -->
                             <TextBlock
                                 Margin="4,10,4,4"
                                 FontSize="10"
                                 FontWeight="SemiBold"
-                                Foreground="#4B5563"
+                                Foreground="{DynamicResource ThemeTextMuted}"
                                 Text="{Binding Category}"
                                 Visibility="{Binding IsHeader, Converter={StaticResource BoolToVis}}" />
-                            <!--  Fila de comando  -->
                             <StackPanel Visibility="{Binding IsCommand, Converter={StaticResource BoolToVis}}">
                                 <TextBlock FontWeight="SemiBold" Text="{Binding Command}" />
                                 <TextBlock
                                     Margin="0,2,0,0"
                                     FontSize="10"
-                                    Foreground="#6B7280"
+                                    Foreground="{DynamicResource ThemeTextMuted}"
                                     Text="{Binding Description}" />
                             </StackPanel>
                         </Grid>
@@ -209,10 +210,10 @@
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="itemBd" Property="Background" Value="#1C1F2B" />
+                                            <Setter TargetName="itemBd" Property="Background" Value="{DynamicResource ThemeListHoverBg}" />
                                         </Trigger>
                                         <Trigger Property="IsSelected" Value="True">
-                                            <Setter TargetName="itemBd" Property="Background" Value="#1E1530" />
+                                            <Setter TargetName="itemBd" Property="Background" Value="{DynamicResource ThemeBtnFeaturedBg}" />
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -231,7 +232,7 @@
 
     </Window.Resources>
 
-    <Border BorderBrush="#6D28D9" BorderThickness="1">
+    <Border BorderBrush="{DynamicResource ThemeAdvBorder}" BorderThickness="1">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="52" />
@@ -242,7 +243,7 @@
             <!--  ══ BARRA DE TÍTULO ══  -->
             <Grid
                 Grid.Row="0"
-                Background="#1A0A2E"
+                Background="{DynamicResource ThemeAdvTitleBar}"
                 MouseDown="TitleBar_MouseDown">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -259,28 +260,28 @@
                         Width="36"
                         Height="36"
                         Margin="0,0,12,0"
-                        Background="#1E1530"
-                        BorderBrush="#A78BFA"
+                        Background="{DynamicResource ThemeLogoBg}"
+                        BorderBrush="{DynamicResource ThemeAdvAccent}"
                         BorderThickness="1"
                         CornerRadius="8">
                         <TextBlock
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
                             FontSize="18"
-                            Foreground="#A78BFA"
+                            Foreground="{DynamicResource ThemeAdvAccent}"
                             Text="⚙" />
                     </Border>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock
                             FontSize="14"
                             FontWeight="SemiBold"
-                            Foreground="#C4B5FD"
+                            Foreground="{DynamicResource ThemeAdvTitleText}"
                             LineHeight="16"
                             Text="Herramientas avanzadas" />
                         <TextBlock
                             FontFamily="Consolas"
                             FontSize="10"
-                            Foreground="#4B5563"
+                            Foreground="{DynamicResource ThemeTextMuted}"
                             LineHeight="14"
                             Text="modo avanzado · v2.4.1" />
                     </StackPanel>
@@ -295,13 +296,11 @@
                         Click="BtnMinimize_Click"
                         Content="—"
                         FontFamily="Consolas"
-                        Foreground="#A78BFA"
                         Style="{StaticResource TitleBtn}" />
                     <Button
                         Click="BtnCerrar_Click"
                         Content="✕"
                         FontFamily="Consolas"
-                        Foreground="#FCA5A5"
                         Style="{StaticResource TitleBtnClose}" />
                 </StackPanel>
             </Grid>
@@ -309,7 +308,7 @@
             <Rectangle
                 Grid.Row="1"
                 Height="1"
-                Fill="#6D28D9" />
+                Fill="{DynamicResource ThemeAdvBorder}" />
 
             <!--  ══ CONTENIDO ══  -->
             <Grid Grid.Row="2" Margin="22,16,22,16">
@@ -329,12 +328,12 @@
                     <TextBlock
                         FontSize="18"
                         FontWeight="Bold"
-                        Foreground="#A78BFA"
+                        Foreground="{DynamicResource ThemeAdvAccent}"
                         Text="Herramientas avanzadas de Mentum" />
                     <TextBlock
                         Margin="0,4,0,0"
                         FontSize="11"
-                        Foreground="#4B5563"
+                        Foreground="{DynamicResource ThemeTextMuted}"
                         Text="Busca, selecciona y ejecuta cualquier comando directamente sobre el sistema." />
                 </StackPanel>
 
@@ -349,7 +348,7 @@
                         VerticalAlignment="Center"
                         FontFamily="Consolas"
                         FontSize="12"
-                        Foreground="#4B5563"
+                        Foreground="{DynamicResource ThemeTextMuted}"
                         IsHitTestVisible="False"
                         Text="🔍  Buscar comando..." />
                 </Grid>
