@@ -251,12 +251,14 @@
                         Click="BtnMinimize_Click"
                         Content="—"
                         FontFamily="Consolas"
-                        Style="{StaticResource TitleBtn}" />
+                        Style="{StaticResource TitleBtn}"
+                        ToolTip="Minimizar ventana" />
                     <Button
                         Click="BtnClose_Click"
                         Content="✕"
                         FontFamily="Consolas"
-                        Style="{StaticResource TitleBtnClose}" />
+                        Style="{StaticResource TitleBtnClose}"
+                        ToolTip="Cerrar esta ventana" />
                 </StackPanel>
             </Grid>
 
@@ -315,20 +317,23 @@
                         Grid.Column="0"
                         Click="BtnToggle_Click"
                         Content="⏻  Deshabilitar seleccionado"
-                        Style="{StaticResource BtnAmber}" />
+                        Style="{StaticResource BtnAmber}"
+                        ToolTip="Alterna el estado del programa seleccionado (habilitado ↔ deshabilitado)" />
                     <Button
                         x:Name="BtnRefresh"
                         Grid.Column="2"
                         Click="BtnRefresh_Click"
                         Content="🔄  Actualizar lista"
-                        Style="{StaticResource BtnGreen}" />
+                        Style="{StaticResource BtnGreen}"
+                        ToolTip="Vuelve a escanear las fuentes de inicio" />
                 </Grid>
 
                 <Button
                     Grid.Row="8"
                     Click="BtnClose_Click"
                     Content="← Regresar al menú principal"
-                    Style="{StaticResource BtnRed}" />
+                    Style="{StaticResource BtnRed}"
+                    ToolTip="Volver al menú principal de Mentum" />
             </Grid>
         </Grid>
     </Border>

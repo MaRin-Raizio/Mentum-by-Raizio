@@ -17,6 +17,8 @@ namespace MentumLauncher
         public VentanaStartup(MainWindow mainWindow)
         {
             InitializeComponent();
+            WindowAnimations.EnableFadeIn(this);
+
             _mainWindow = mainWindow;
             CargarEntradas();
         }

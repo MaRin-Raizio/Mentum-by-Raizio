@@ -8,6 +8,7 @@ namespace MentumLauncher
         public VentanaChangelog()
         {
             InitializeComponent();
+            WindowAnimations.EnableFadeIn(this);
         }
 
         private void TitleBar_MouseDown(object sender, MouseButtonEventArgs e)

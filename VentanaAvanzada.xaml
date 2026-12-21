@@ -279,11 +279,12 @@
                             LineHeight="16"
                             Text="Herramientas avanzadas" />
                         <TextBlock
+                            x:Name="TxtVersionLine"
                             FontFamily="Consolas"
                             FontSize="10"
                             Foreground="{DynamicResource ThemeTextMuted}"
                             LineHeight="14"
-                            Text="modo avanzado · v2.4.1" />
+                            Text="modo avanzado · v2.5.1" />
                     </StackPanel>
                 </StackPanel>
 
@@ -296,12 +297,14 @@
                         Click="BtnMinimize_Click"
                         Content="—"
                         FontFamily="Consolas"
-                        Style="{StaticResource TitleBtn}" />
+                        Style="{StaticResource TitleBtn}"
+                        ToolTip="Minimizar ventana" />
                     <Button
                         Click="BtnCerrar_Click"
                         Content="✕"
                         FontFamily="Consolas"
-                        Style="{StaticResource TitleBtnClose}" />
+                        Style="{StaticResource TitleBtnClose}"
+                        ToolTip="Cerrar esta ventana" />
                 </StackPanel>
             </Grid>
 
@@ -365,12 +368,14 @@
                     Click="BtnEjecutar_Click"
                     Content="▶  Ejecutar comando seleccionado"
                     IsEnabled="False"
-                    Style="{StaticResource BtnGreen}" />
+                    Style="{StaticResource BtnGreen}"
+                    ToolTip="Ejecuta el comando seleccionado sobre el sistema" />
                 <Button
                     Grid.Row="8"
                     Click="BtnCerrar_Click"
                     Content="← Regresar al menú principal"
-                    Style="{StaticResource BtnRed}" />
+                    Style="{StaticResource BtnRed}"
+                    ToolTip="Volver al menú principal de Mentum" />
             </Grid>
         </Grid>
     </Border>

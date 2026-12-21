@@ -30,8 +30,10 @@ namespace MentumLauncher
             base.OnStartup(e);
 
             // Cargar tema guardado antes de mostrar cualquier ventana
-            bool isDark = ThemeManager.LoadSavedTheme();
-            ThemeManager.Apply(isDark);
+            ThemeManager.Apply(ThemeManager.LoadSavedTheme());
+
+            // Higiene: borrar crash logs con más de 30 días
+            CleanOldCrashLogs();
 
             MainWindow mainWindow = new MainWindow();
             mainWindow.Show();
@@ -198,6 +200,34 @@ namespace MentumLauncher
             {
                 return null;
             }
+        }
+
+        // Limpia crash logs con más de 30 días para no llenar el AppData del usuario.
+        // Solo afecta a archivos que empiecen por "crash" y terminen en ".log"
+        // (crash.log, crash.old.log y cualquier variante futura). No toca
+        // update-cache.txt ni ningún otro archivo de Mentum.
+        private static void CleanOldCrashLogs()
+        {
+            try
+            {
+                string dir = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Mentum");
+                if (!Directory.Exists(dir)) return;
+
+                var cutoff = DateTime.Now.AddDays(-30);
+
+                foreach (var f in Directory.GetFiles(dir, "crash*.log"))
+                {
+                    try
+                    {
+                        var fi = new FileInfo(f);
+                        if (fi.LastWriteTime < cutoff)
+                            fi.Delete();
+                    }
+                    catch { }
+                }
+            }
+            catch { }
         }
     }
 }

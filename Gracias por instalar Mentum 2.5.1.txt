@@ -1,0 +1,90 @@
+Gracias por instalar Mentum 2.5.1
+=================================
+
+Hola, y gracias de verdad por estar aquí.
+
+Mentum nació en un momento raro de mi vida, cuando no podía ejercer
+mi carrera y los recursos eran pocos. En esas líneas de código
+encontré un refugio, y hoy te llegan convertidas en algo que puedes
+usar. Este proyecto sigue siendo mi regalo para el mundo.
+
+Esta versión se llama "El Trineo" porque llega en diciembre, y quería
+que Mentum se vistiera para la ocasión. Pero detrás del tema hay
+también mucho trabajo silencioso: cosas que no se ven pero que hacen
+que Mentum sea más estable, más limpio y más tuyo.
+
+
+QUÉ HAY DE NUEVO
+----------------
+
+- Tema navideño: noche de pinos, rojo Santa y dorado. Se suma al tema
+  oscuro y al claro. Puedes cambiar entre los tres con el botón de la
+  barra de título, y Mentum recuerda cuál prefieres.
+
+- Un sonido suave al activar el tema navideño: tres campanadas
+  ascendentes, sintetizadas en el propio programa, sin archivos
+  externos. Un pequeño guiño.
+
+- Ventana de Información del Sistema con dos botones nuevos:
+  "Copiar" (todos los detalles al portapapeles) y "Refrescar"
+  (actualiza discos y datos sin cerrar la ventana).
+
+- El gestor de apps ahora muestra cuánto tiempo lleva la operación
+  en curso. Si alguna vez te preguntaste si estaba colgado, esto te
+  lo responde.
+
+- Las ventanas secundarias aparecen con un fade-in suave de 200 ms.
+  Se siente más pulido.
+
+- Tooltips en todos los botones de todas las ventanas. Si no sabes
+  qué hace algo, pasa el ratón.
+
+- Arreglos varios: la versión de Herramientas Avanzadas ya no decía
+  "2.4.1" (¡por fin!), los crash logs viejos se limpian
+  automáticamente después de 30 días, y la versión de la app vive en
+  un solo lugar para que no vuelva a desincronizarse nunca.
+
+
+CÓMO ACTIVAR EL TEMA NAVIDEÑO
+-----------------------------
+
+En la barra de título de la ventana principal hay un botón con forma
+de sol / luna / árbolito. Cada clic avanza al siguiente tema:
+
+    oscuro -> claro -> navideño -> oscuro
+
+El tooltip te dice cuál está activo y cuál es el siguiente. Si cierras
+y vuelves a abrir, Mentum recuerda tu última elección.
+
+
+CONSEJOS RÁPIDOS
+----------------
+
+- El botón "Mantenimiento completo" del menú principal ejecuta SFC,
+  DISM, CHKDSK, desfragmentación, limpieza de historial, reparación
+  de accesos directos y eliminación de Windows.old en secuencia.
+  Es la opción más cómoda si quieres hacer todo de una.
+
+- Antes de operaciones críticas (SFC, DISM, CHKDSK, limpieza
+  profunda), Mentum crea automáticamente un punto de restauración.
+  Si Windows tiene la Protección del sistema desactivada, te avisa
+  y te pregunta si quieres continuar sin él.
+
+- Si algo sale mal en cualquier operación, Mentum guarda un archivo
+  crash.log en tu carpeta AppData. Puedes compartirlo conmigo si
+  quieres que lo mire.
+
+
+UN ÚLTIMO AGRADECIMIENTO
+------------------------
+
+Mentum no es perfecto. Es el esfuerzo de alguien que cree que incluso
+las cosas pequeñas importan. Cada versión es un intento de dejar algo
+un poco mejor que como lo encontró.
+
+Si algo de esta versión te sirve, ya valió la pena.
+
+Gracias por creer.
+
+— MaRin Raizio
+   Con código y corazón

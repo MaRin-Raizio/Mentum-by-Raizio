@@ -33,11 +33,11 @@ namespace MentumLauncher
                     return attr.InformationalVersion.Split('+')[0];
                 }
 
-                return assembly.GetName().Version?.ToString(3) ?? "2.5.0";
+                return assembly.GetName().Version?.ToString(3) ?? "2.5.1";
             }
             catch
             {
-                return "2.5.0";
+                return "2.5.1";
             }
         }
 
@@ -56,7 +56,7 @@ namespace MentumLauncher
                 // if (!await ShouldCheckAsync()) return;
 
                 _client.DefaultRequestHeaders.UserAgent.Clear();
-                _client.DefaultRequestHeaders.UserAgent.ParseAdd("MentumLauncher/2.5.0");
+                _client.DefaultRequestHeaders.UserAgent.ParseAdd($"MentumLauncher/{GetInformationalVersion()}");
 
                 using var response = await _client.GetAsync(GitHubApiUrl);
                 if (!response.IsSuccessStatusCode) return;

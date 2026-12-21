@@ -50,6 +50,7 @@ namespace MentumLauncher
         public VentanaInfoSistema()
         {
             InitializeComponent();
+            WindowAnimations.EnableFadeIn(this);
 
             BtnSpeedTest.ToolTip = "Prueba de descarga de unos 10 segundos con varias conexiones. Consume datos (hasta 1 GB en conexiones muy rápidas).";
 
@@ -414,6 +415,49 @@ namespace MentumLauncher
             catch (Exception ex)
             {
                 SystemDetailsList.Items.Add($"Error al obtener detalles del sistema: {ex.Message}");
+            }
+        }
+
+        // ═══ NUEVO: Refrescar discos y detalles del sistema ═══
+        private void BtnRefrescar_Click(object sender, RoutedEventArgs e)
+        {
+            DiskList.Items.Clear();
+            SystemDetailsList.Items.Clear();
+
+            foreach (DriveInfo drive in DriveInfo.GetDrives())
+            {
+                if (drive.IsReady)
+                {
+                    DiskList.Items.Add(
+                        $"Disco {drive.Name} - Total: {drive.TotalSize / (1024 * 1024 * 1024)} GB, Libre: {drive.AvailableFreeSpace / (1024 * 1024 * 1024)} GB"
+                    );
+                }
+            }
+
+            ShowSystemDetails();
+        }
+
+        // ═══ NUEVO: Copiar todos los detalles al portapapeles ═══
+        private void BtnCopiar_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var lines = new List<string>();
+
+                lines.Add("=== DETALLES DEL SISTEMA ===");
+                foreach (var item in SystemDetailsList.Items)
+                    lines.Add(item?.ToString() ?? "");
+
+                lines.Add("");
+                lines.Add("=== DISCOS ===");
+                foreach (var item in DiskList.Items)
+                    lines.Add(item?.ToString() ?? "");
+
+                Clipboard.SetText(string.Join(Environment.NewLine, lines));
+            }
+            catch
+            {
+                // Si el portapapeles está bloqueado por otra app, no hacemos nada
             }
         }
 

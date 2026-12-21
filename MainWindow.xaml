@@ -2,7 +2,7 @@
     x:Class="MentumLauncher.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="Mentum Launcher 2.5.0"
+    Title="Mentum Launcher 2.5.1"
     Width="860"
     Height="750"
     MinHeight="720"
@@ -294,11 +294,12 @@
                             LineHeight="16"
                             Text="Mentum Launcher" />
                         <TextBlock
+                            x:Name="TxtVersionLine"
                             FontFamily="Consolas"
                             FontSize="10"
                             Foreground="{DynamicResource ThemeTextMuted}"
                             LineHeight="14"
-                            Text="stable release · v2.5.0" />
+                            Text="stable release · v2.5.1 · 🌙 Oscuro" />
                     </StackPanel>
                 </StackPanel>
 
@@ -323,17 +324,19 @@
                         FontFamily="Segoe UI Symbol"
                         FontSize="15"
                         Style="{StaticResource TitleBtn}"
-                        ToolTip="Cambiar tema claro/oscuro" />
+                        ToolTip="Cambiar tema (oscuro / claro / navideño)" />
                     <Button
                         Click="BtnMinimize_Click"
                         Content="—"
                         FontFamily="Consolas"
-                        Style="{StaticResource TitleBtn}" />
+                        Style="{StaticResource TitleBtn}"
+                        ToolTip="Minimizar ventana" />
                     <Button
                         Click="BtnCerrar_Click"
                         Content="✕"
                         FontFamily="Consolas"
-                        Style="{StaticResource TitleBtnClose}" />
+                        Style="{StaticResource TitleBtnClose}"
+                        ToolTip="Cerrar Mentum" />
                 </StackPanel>
             </Grid>
 

@@ -105,6 +105,38 @@
             </Setter>
         </Style>
 
+        <Style x:Key="MiniBtn" TargetType="Button">
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="FontFamily" Value="Consolas" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="{DynamicResource ThemeExportBg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ThemeExportBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{DynamicResource ThemeExportFg}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            x:Name="bd"
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.75" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="ProgressGreen" TargetType="ProgressBar">
             <Setter Property="Height" Value="10" />
             <Setter Property="Minimum" Value="0" />
@@ -315,15 +347,26 @@
                     VerticalAlignment="Center"
                     Orientation="Horizontal">
                     <Button
+                        x:Name="BtnRefrescarTitulo"
+                        Margin="0,0,4,0"
+                        Click="BtnRefrescar_Click"
+                        Content="🔄"
+                        FontFamily="Segoe UI Emoji"
+                        FontSize="13"
+                        Style="{StaticResource TitleBtn}"
+                        ToolTip="Actualizar discos y detalles del sistema" />
+                    <Button
                         Click="BtnMinimize_Click"
                         Content="—"
                         FontFamily="Consolas"
-                        Style="{StaticResource TitleBtn}" />
+                        Style="{StaticResource TitleBtn}"
+                        ToolTip="Minimizar ventana" />
                     <Button
                         Click="BtnRegresar_Click"
                         Content="✕"
                         FontFamily="Consolas"
-                        Style="{StaticResource TitleBtnClose}" />
+                        Style="{StaticResource TitleBtnClose}"
+                        ToolTip="Cerrar esta ventana" />
                 </StackPanel>
             </Grid>
 
@@ -538,12 +581,28 @@
                     Grid.Row="8"
                     Style="{StaticResource DarkListBox}" />
 
-                <TextBlock
-                    Grid.Row="10"
-                    FontSize="10"
-                    FontWeight="SemiBold"
-                    Foreground="{DynamicResource ThemeTextMuted}"
-                    Text="DETALLES DEL SISTEMA" />
+                <Grid Grid.Row="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
+                        FontSize="10"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource ThemeTextMuted}"
+                        Text="DETALLES DEL SISTEMA" />
+                    <Button
+                        x:Name="BtnCopiar"
+                        Grid.Column="1"
+                        Click="BtnCopiar_Click"
+                        Style="{StaticResource MiniBtn}"
+                        ToolTip="Copiar todos los detalles al portapapeles">
+                        <TextBlock Text="📋 copiar" />
+                    </Button>
+                </Grid>
+
                 <ListBox
                     x:Name="SystemDetailsList"
                     Grid.Row="12"
@@ -555,7 +614,8 @@
                     HorizontalAlignment="Right"
                     Click="BtnRegresar_Click"
                     Content="← Regresar al menú principal"
-                    Style="{StaticResource BtnGreen}" />
+                    Style="{StaticResource BtnGreen}"
+                    ToolTip="Volver al menú principal de Mentum" />
             </Grid>
         </Grid>
     </Border>

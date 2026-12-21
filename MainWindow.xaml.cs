@@ -9,6 +9,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using Microsoft.Win32;
@@ -146,7 +147,8 @@ namespace MentumLauncher
             InitializeComponent();
             this.Closing += MainWindow_Closing;
 
-            BtnThemeToggle.Content = ThemeManager.IsDark ? "☀" : "🌙";
+            Title = $"Mentum Launcher {UpdateChecker.GetInformationalVersion()}";
+            UpdateThemeToggleUI();
             ToastNotifier.RegisterAppIdOnce();
 
             this.Loaded += async (s, e) =>
@@ -160,6 +162,34 @@ namespace MentumLauncher
                 if (_stopwatch.IsRunning)
                     TimerLabel.Text = $"  {_stopwatch.Elapsed:mm\\:ss}";
             };
+        }
+
+        private void UpdateThemeToggleUI()
+        {
+            var current = ThemeManager.Current;
+            var next = ThemeManager.NextTheme(current);
+
+            string Label(ThemeKind k) => k switch
+            {
+                ThemeKind.Dark => "🌙 Oscuro",
+                ThemeKind.Light => "☀ Claro",
+                ThemeKind.Christmas => "🎄 Navideño",
+                _ => ""
+            };
+
+            BtnThemeToggle.Content = next switch
+            {
+                ThemeKind.Dark => "🌙",
+                ThemeKind.Light => "☀",
+                ThemeKind.Christmas => "🎄",
+                _ => "☀"
+            };
+
+            BtnThemeToggle.ToolTip =
+                $"Tema actual: {Label(current)} → siguiente: {Label(next)}";
+
+            if (this.FindName("TxtVersionLine") is TextBlock versionLine)
+                versionLine.Text = $"stable release · v{UpdateChecker.GetInformationalVersion()} · {Label(current)}";
         }
 
         private void TitleBar_MouseDown(object sender, MouseButtonEventArgs e)
@@ -999,8 +1029,31 @@ namespace MentumLauncher
         private void BtnThemeToggle_Click(object sender, RoutedEventArgs e)
         {
             ThemeManager.Toggle();
-            BtnThemeToggle.Content = ThemeManager.IsDark ? "☀" : "🌙";
-            AppendLog(ThemeManager.IsDark ? "🌙 Tema oscuro activado." : "☀️ Tema claro activado.");
+            UpdateThemeToggleUI();
+
+            if (ThemeManager.Current == ThemeKind.Christmas)
+            {
+                ChristmasChime.Play();
+
+                // Pulso sutil en la línea de versión para reforzar el cambio
+                if (this.FindName("TxtVersionLine") is TextBlock versionLine)
+                {
+                    var pulse = new DoubleAnimation(1.0, 0.3, TimeSpan.FromMilliseconds(180))
+                    {
+                        AutoReverse = true,
+                        EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
+                    };
+                    versionLine.BeginAnimation(TextBlock.OpacityProperty, pulse);
+                }
+            }
+
+            AppendLog(ThemeManager.Current switch
+            {
+                ThemeKind.Dark => "🌙 Tema oscuro activado.",
+                ThemeKind.Light => "☀️ Tema claro activado.",
+                ThemeKind.Christmas => "🎄 Tema navideño activado.",
+                _ => ""
+            });
         }
 
         private void BtnCancel_Click(object sender, RoutedEventArgs e)

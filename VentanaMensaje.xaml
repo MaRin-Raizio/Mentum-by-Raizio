@@ -136,7 +136,8 @@
                     Click="BtnClose_Click"
                     Cursor="Hand"
                     FontFamily="Consolas"
-                    FontSize="13">
+                    FontSize="13"
+                    ToolTip="Cerrar">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
                             <Border

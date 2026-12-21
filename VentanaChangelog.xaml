@@ -190,12 +190,14 @@
                         Click="BtnMinimize_Click"
                         Content="—"
                         FontFamily="Consolas"
-                        Style="{StaticResource TitleBtn}" />
+                        Style="{StaticResource TitleBtn}"
+                        ToolTip="Minimizar ventana" />
                     <Button
                         Click="BtnClose_Click"
                         Content="✕"
                         FontFamily="Consolas"
-                        Style="{StaticResource TitleBtnClose}" />
+                        Style="{StaticResource TitleBtnClose}"
+                        ToolTip="Cerrar esta ventana" />
                 </StackPanel>
             </Grid>
 
@@ -219,6 +221,22 @@
                     CornerRadius="8">
                     <ScrollViewer Padding="16,10" VerticalScrollBarVisibility="Auto">
                         <StackPanel>
+
+                            <!--  ══════════════════════════════════════════════════════════════  -->
+                            <!--  v2.5.1 - El Trineo  -->
+                            <!--  ══════════════════════════════════════════════════════════════  -->
+                            <TextBlock Style="{StaticResource VersionHeader}" Text="v2.5.1 — El Trineo" />
+                            <TextBlock Style="{StaticResource VersionSubtitle}" Text="Diciembre llama a la puerta. Mentum se viste para la ocasión." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Nuevo tema navideño: noche estrellada, oro y rojo profundo. Se suma al ciclo junto al oscuro y el claro." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• El botón del tema muestra el estado actual y el siguiente en el tooltip. El nombre del tema activo vive en la barra de título." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Sonido suave al activar el tema navideño, con un pulso sutil en la línea de versión." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Información del sistema: botón Copiar (todos los detalles al portapapeles) y botón Refrescar (actualiza discos y datos sin cerrar la ventana)." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Ventanas secundarias aparecen con un fade-in suave de 200 ms." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• El gestor de apps muestra el tiempo transcurrido durante la desinstalación." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Tooltips completos en todos los botones de todas las ventanas." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Versión centralizada en un solo lugar: se acabaron los textos desincronizados entre ventanas." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Los crash logs de más de 30 días se limpian automáticamente al abrir Mentum." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Corregido el texto de versión en Herramientas Avanzadas, que había quedado atrás desde la 2.4.1." />
 
                             <!--  ══════════════════════════════════════════════════════════════  -->
                             <!--  v2.5.0 - El Filo  -->
@@ -338,7 +356,8 @@
                     Grid.Row="2"
                     Click="BtnClose_Click"
                     Content="← Regresar al menú principal"
-                    Style="{StaticResource BtnNeutral}" />
+                    Style="{StaticResource BtnNeutral}"
+                    ToolTip="Volver al menú principal de Mentum" />
             </Grid>
         </Grid>
     </Border>

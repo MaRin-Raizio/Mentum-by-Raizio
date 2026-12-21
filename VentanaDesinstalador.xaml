@@ -310,13 +310,15 @@
                         Click="BtnMinimize_Click"
                         Content="—"
                         FontFamily="Consolas"
-                        Style="{StaticResource TitleBtn}" />
+                        Style="{StaticResource TitleBtn}"
+                        ToolTip="Minimizar ventana" />
                     <Button
                         Click="BtnClose_Click"
                         Content="✕"
                         FontFamily="Consolas"
                         Foreground="{DynamicResource ThemeTitleBtnCloseFg}"
-                        Style="{StaticResource TitleBtn}" />
+                        Style="{StaticResource TitleBtn}"
+                        ToolTip="Cerrar esta ventana" />
                 </StackPanel>
             </Grid>
 
@@ -441,13 +443,15 @@
                         Content="Crear un punto de restauración antes de quitar"
                         Foreground="{DynamicResource ThemeTextPrimary}"
                         IsChecked="True"
-                        Style="{StaticResource ToggleSwitch}" />
+                        Style="{StaticResource ToggleSwitch}"
+                        ToolTip="Crear un punto de restauración del sistema antes de desinstalar" />
                     <CheckBox
                         x:Name="ChkAdvanced"
                         Checked="ChkAdvanced_Changed"
                         Content="Modo avanzado: mostrar todas las apps de la Tienda"
                         Foreground="{DynamicResource ThemeTextPrimary}"
                         Style="{StaticResource ToggleSwitch}"
+                        ToolTip="Mostrar también las apps protegidas del sistema (informativo, no se pueden desinstalar)"
                         Unchecked="ChkAdvanced_Changed" />
                 </StackPanel>
 
@@ -464,13 +468,15 @@
                         Click="BtnUninstall_Click"
                         Content="▶ Quitar seleccionadas ( 0 )"
                         IsEnabled="False"
-                        Style="{StaticResource BtnAmber}" />
+                        Style="{StaticResource BtnAmber}"
+                        ToolTip="Desinstala las apps marcadas en la lista" />
                     <Button
                         x:Name="BtnRefresh"
                         Grid.Column="2"
                         Click="BtnRefresh_Click"
                         Content="🔄 Volver a escanear"
-                        Style="{StaticResource BtnGreen}" />
+                        Style="{StaticResource BtnGreen}"
+                        ToolTip="Vuelve a escanear las apps instaladas" />
                 </Grid>
 
                 <!--  Panel de progreso (Oculto por defecto)  -->
@@ -479,13 +485,26 @@
                     Grid.Row="6"
                     Grid.RowSpan="3"
                     Visibility="Collapsed">
-                    <TextBlock
-                        x:Name="TxtProgreso"
-                        Margin="0,0,0,6"
-                        FontSize="11"
-                        FontWeight="SemiBold"
-                        Foreground="{DynamicResource ThemeTextPrimary}"
-                        Text="Quitando apps..." />
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock
+                            x:Name="TxtProgreso"
+                            Grid.Column="0"
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource ThemeTextPrimary}"
+                            Text="Quitando apps..." />
+                        <TextBlock
+                            x:Name="TxtTiempo"
+                            Grid.Column="1"
+                            FontFamily="Consolas"
+                            FontSize="10"
+                            Foreground="{DynamicResource ThemeTextMuted}"
+                            Text="" />
+                    </Grid>
                     <Border
                         Height="10"
                         Background="{DynamicResource ThemeProgressBg}"
@@ -508,7 +527,8 @@
                     Grid.Row="10"
                     Click="BtnClose_Click"
                     Content="← Regresar al menú principal"
-                    Style="{StaticResource BtnRed}" />
+                    Style="{StaticResource BtnRed}"
+                    ToolTip="Volver al menú principal de Mentum" />
             </Grid>
         </Grid>
     </Border>

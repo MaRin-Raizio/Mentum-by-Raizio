@@ -45,6 +45,9 @@ namespace MentumLauncher
             try
             {
                 InitializeComponent();
+                WindowAnimations.EnableFadeIn(this);
+                TxtVersionLine.Text = $"modo avanzado · v{UpdateChecker.GetInformationalVersion()}";
+
                 _mainWindow = mainWindow;
                 BuildCommandList();
                 ApplyFilter("");
@@ -120,7 +123,6 @@ namespace MentumLauncher
             Cmd("cleanmgr /d C:", "abre el liberador de espacio en disco para C:");
             Cmd(@"rd /s /q %systemroot%\SoftwareDistribution\Download", "limpia caché de Windows Update");
             Cmd(@"del /q /f /s %TEMP%\*", "limpieza rápida de archivos temporales");
-            // NUEVO COMANDO
             Cmd("takeown /f C:\\Windows.old /r /d y & icacls C:\\Windows.old /grant *S-1-5-32-544:F /t & rd /s /q C:\\Windows.old", "elimina la instalación anterior de Windows (libera GB, tarda)");
             Cmd("wevtutil cl Application", "limpia el registro de eventos de aplicación");
 
