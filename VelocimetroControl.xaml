@@ -1,0 +1,149 @@
+<UserControl
+    x:Class="MentumLauncher.VelocimetroControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Width="480"
+    Height="370">
+
+    <Canvas
+        Width="480"
+        Height="370"
+        SnapsToDevicePixels="True">
+
+        <!--  ═══ Marcas de escala generadas dinámicamente ═══  -->
+        <Canvas x:Name="TicksLayer" />
+
+        <!--  ═══ Track (arco de fondo, semicírculo 180°) ═══  -->
+        <Path
+            Stroke="{DynamicResource ThemeBorderSubtle}"
+            StrokeEndLineCap="Round"
+            StrokeStartLineCap="Round"
+            StrokeThickness="22">
+            <Path.Data>
+                <PathGeometry>
+                    <PathFigure IsClosed="False" StartPoint="35,315">
+                        <ArcSegment
+                            IsLargeArc="False"
+                            Point="445,315"
+                            Size="205,205"
+                            SweepDirection="Clockwise" />
+                    </PathFigure>
+                </PathGeometry>
+            </Path.Data>
+        </Path>
+
+        <!--  ═══ Arco de progreso (dinámico) ═══  -->
+        <Path
+            x:Name="ProgressArc"
+            Stroke="{DynamicResource ThemeProgressBlue}"
+            StrokeEndLineCap="Round"
+            StrokeStartLineCap="Round"
+            StrokeThickness="22">
+            <Path.Data>
+                <PathGeometry>
+                    <PathFigure
+                        x:Name="ArcFigure"
+                        IsClosed="False"
+                        StartPoint="35,315">
+                        <ArcSegment
+                            x:Name="ArcSeg"
+                            IsLargeArc="False"
+                            Point="35,315"
+                            Size="205,205"
+                            SweepDirection="Clockwise" />
+                    </PathFigure>
+                </PathGeometry>
+            </Path.Data>
+        </Path>
+
+        <!--  ═══ Aguja ═══  -->
+        <Line
+            x:Name="Needle"
+            Stroke="{DynamicResource ThemeProgressBlue}"
+            StrokeEndLineCap="Round"
+            StrokeThickness="5"
+            X1="240"
+            X2="240"
+            Y1="315"
+            Y2="135">
+            <Line.RenderTransform>
+                <RotateTransform x:Name="NeedleRotate" Angle="-90" CenterX="240" CenterY="315" />
+            </Line.RenderTransform>
+        </Line>
+
+        <!--  ═══ Pivote ═══  -->
+        <Ellipse
+            x:Name="PivotDot"
+            Canvas.Left="221"
+            Canvas.Top="296"
+            Width="38"
+            Height="38"
+            Fill="{DynamicResource ThemeProgressBlue}" />
+        <Ellipse
+            Canvas.Left="231"
+            Canvas.Top="306"
+            Width="18"
+            Height="18"
+            Fill="{DynamicResource ThemeBgPrimary}" />
+
+        <!--  ═══ Número central grande ═══  -->
+        <TextBlock
+            x:Name="ValueText"
+            Canvas.Left="0"
+            Canvas.Top="140"
+            Width="480"
+            FontFamily="Segoe UI"
+            FontSize="62"
+            FontWeight="Bold"
+            Foreground="{DynamicResource ThemeProgressBlue}"
+            Text="0.0"
+            TextAlignment="Center" />
+
+        <!--  ═══ Unidad ═══  -->
+        <TextBlock
+            Canvas.Left="0"
+            Canvas.Top="220"
+            Width="480"
+            FontFamily="Segoe UI"
+            FontSize="16"
+            FontWeight="SemiBold"
+            Foreground="{DynamicResource ThemeTextMuted}"
+            Text="Mbps"
+            TextAlignment="Center" />
+
+        <!--  ═══ Fase actual ═══  -->
+        <TextBlock
+            x:Name="PhaseText"
+            Canvas.Left="0"
+            Canvas.Top="252"
+            Width="480"
+            FontFamily="Segoe UI"
+            FontSize="14"
+            Foreground="{DynamicResource ThemeTextMuted}"
+            Text="Listo"
+            TextAlignment="Center" />
+
+        <!--  ═══ Escala ═══  -->
+        <TextBlock
+            x:Name="MinLabel"
+            Canvas.Left="12"
+            Canvas.Top="334"
+            Width="40"
+            FontFamily="Consolas"
+            FontSize="11"
+            Foreground="{DynamicResource ThemeTextMuted}"
+            Text="0"
+            TextAlignment="Right" />
+        <TextBlock
+            x:Name="MaxLabel"
+            Canvas.Left="428"
+            Canvas.Top="334"
+            Width="40"
+            FontFamily="Consolas"
+            FontSize="11"
+            Foreground="{DynamicResource ThemeTextMuted}"
+            Text="100"
+            TextAlignment="Left" />
+
+    </Canvas>
+</UserControl>

@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace MentumLauncher
 {
@@ -10,7 +11,7 @@ namespace MentumLauncher
         Exito,
         Advertencia,
         Error,
-        Peligro, // NUEVO
+        Peligro,
         Despedida
     }
 
@@ -37,48 +38,44 @@ namespace MentumLauncher
 
         private void AplicarTipo(MensajeTipo tipo)
         {
-            Border iconBorder = (Border)BigIcon.Parent;
+            Border iconBorder = (Border)BigIconImage.Parent;
+
+            string iconKey = tipo switch
+            {
+                MensajeTipo.Exito => "icon_checkDrawingImage",
+                MensajeTipo.Advertencia => "icon_warningDrawingImage",
+                MensajeTipo.Error => "icon_crossDrawingImage",
+                MensajeTipo.Peligro => "icon_sirenDrawingImage",
+                MensajeTipo.Despedida => "icon_heartDrawingImage",
+                _ => "icon_infoDrawingImage"
+            };
+
+            if (TryFindResource(iconKey) is ImageSource source)
+            {
+                TitleIconImage.Source = source;
+                BigIconImage.Source = source;
+            }
 
             switch (tipo)
             {
                 case MensajeTipo.Exito:
-                    BigIcon.Text = "✅";
-                    IconText.Text = "✅";
                     iconBorder.SetResourceReference(Border.BorderBrushProperty, "ThemeBtnGreenBorder");
                     iconBorder.SetResourceReference(Border.BackgroundProperty, "ThemeBtnGreenBg");
                     break;
 
                 case MensajeTipo.Advertencia:
-                    BigIcon.Text = "⚠️";
-                    IconText.Text = "⚠️";
                     iconBorder.SetResourceReference(Border.BorderBrushProperty, "ThemeBtnAmberBorder");
                     iconBorder.SetResourceReference(Border.BackgroundProperty, "ThemeBtnAmberBg");
                     break;
 
                 case MensajeTipo.Error:
-                    BigIcon.Text = "❌";
-                    IconText.Text = "❌";
-                    iconBorder.SetResourceReference(Border.BorderBrushProperty, "ThemeBtnRedBorder");
-                    iconBorder.SetResourceReference(Border.BackgroundProperty, "ThemeBtnRedBg");
-                    break;
-
-                case MensajeTipo.Peligro: // NUEVO DISEÑO ROJO
-                    BigIcon.Text = "🚨";
-                    IconText.Text = "🚨";
+                case MensajeTipo.Peligro:
                     iconBorder.SetResourceReference(Border.BorderBrushProperty, "ThemeBtnRedBorder");
                     iconBorder.SetResourceReference(Border.BackgroundProperty, "ThemeBtnRedBg");
                     break;
 
                 case MensajeTipo.Despedida:
-                    BigIcon.Text = "💙";
-                    IconText.Text = "💙";
-                    iconBorder.SetResourceReference(Border.BorderBrushProperty, "ThemeLogoBorder");
-                    iconBorder.SetResourceReference(Border.BackgroundProperty, "ThemeLogoBg");
-                    break;
-
                 default: // Info
-                    BigIcon.Text = "ℹ";
-                    IconText.Text = "ℹ";
                     iconBorder.SetResourceReference(Border.BorderBrushProperty, "ThemeLogoBorder");
                     iconBorder.SetResourceReference(Border.BackgroundProperty, "ThemeLogoBg");
                     break;

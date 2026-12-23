@@ -53,7 +53,7 @@ namespace MentumLauncher
             if (_isScanning) return;
             _isScanning = true;
             BtnUninstall.IsEnabled = false;
-            BtnUninstall.Content = "Escaneando...";
+            TxtUninstallLabel.Text = "Escaneando...";
 
             _mainWindow.AppendLog("🔍 Iniciando escaneo de apps de la Microsoft Store...");
 
@@ -131,7 +131,7 @@ namespace MentumLauncher
         private void UpdateSelectedCount()
         {
             int count = Apps.Count(a => a.IsSelected && a.CanBeUninstalled);
-            BtnUninstall.Content = $"▶ Quitar seleccionadas ( {count} )";
+            TxtUninstallLabel.Text = $"Quitar seleccionadas ( {count} )";
             BtnUninstall.IsEnabled = count > 0 && !_isScanning;
         }
 
@@ -200,7 +200,6 @@ namespace MentumLauncher
             foreach (var app in toRemove)
             {
                 current++;
-                // Actualizar la barra y el texto
                 TxtProgreso.Text = $"Quitando ({current}/{toRemove.Count}): {app.DisplayName}...";
                 BarraProgreso.Value = ((double)current / toRemove.Count) * 100;
 

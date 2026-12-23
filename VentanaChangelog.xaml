@@ -159,11 +159,12 @@
                         BorderBrush="{DynamicResource ThemeTextMuted}"
                         BorderThickness="1"
                         CornerRadius="8">
-                        <TextBlock
+                        <Image
+                            Width="18"
+                            Height="18"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
-                            FontSize="16"
-                            Text="📜" />
+                            Source="{StaticResource icon_scrollDrawingImage}" />
                     </Border>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock
@@ -221,6 +222,20 @@
                     CornerRadius="8">
                     <ScrollViewer Padding="16,10" VerticalScrollBarVisibility="Auto">
                         <StackPanel>
+
+                            <!--  ══════════════════════════════════════════════════════════════  -->
+                            <!--  v2.6.0 - El Pulso  -->
+                            <!--  ══════════════════════════════════════════════════════════════  -->
+                            <TextBlock Style="{StaticResource VersionHeader}" Text="v2.6.0 — El Pulso" />
+                            <TextBlock Style="{StaticResource VersionSubtitle}" Text="El latido de la red y los discos, ahora con vida y color en cada rincón." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Nuevo test de velocidad de red con velocímetro semicircular animado: descarga, subida y ping (~25 s, 4 conexiones en paralelo, escala dinámica hasta 1000 Mbps)." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• La aguja y el arco cambian de azul (descarga) a dorado (subida) en tiempo real, acompañados de frases que narran cada fase." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Historial de las últimas 50 pruebas integrado junto al dial y persistido en AppData." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Nueva sección Salud de discos (SMART) en Información del sistema: tipo, modelo, estado, temperatura, desgaste y horas encendidas." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Rediseño visual completo: 33 iconos vectoriales a color (Twemoji) reemplazan los antiguos emojis monocromos en todos los botones y ventanas." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Corregido el bloqueo de botones: ahora ninguna operación puede lanzarse dos veces ni durante la creación del punto de restauración." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Botón dedicado Probar velocidad de red en la ventana principal y actualización automática del último resultado en Información del sistema." />
+                            <TextBlock Style="{StaticResource Bullet}" Text="• Limpieza de etiquetas «nuevo» en botones heredados y ajuste de altura de la ventana principal para mantener visible la firma." />
 
                             <!--  ══════════════════════════════════════════════════════════════  -->
                             <!--  v2.5.1 - El Trineo  -->

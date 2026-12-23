@@ -220,11 +220,12 @@
                         BorderBrush="{DynamicResource ThemeBtnAmberFg}"
                         BorderThickness="1"
                         CornerRadius="8">
-                        <TextBlock
+                        <Image
+                            Width="18"
+                            Height="18"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
-                            FontSize="18"
-                            Text="🚀" />
+                            Source="{StaticResource icon_rocketDrawingImage}" />
                     </Border>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock
@@ -316,16 +317,32 @@
                         x:Name="BtnToggle"
                         Grid.Column="0"
                         Click="BtnToggle_Click"
-                        Content="⏻  Deshabilitar seleccionado"
                         Style="{StaticResource BtnAmber}"
-                        ToolTip="Alterna el estado del programa seleccionado (habilitado ↔ deshabilitado)" />
+                        ToolTip="Alterna el estado del programa seleccionado (habilitado ↔ deshabilitado)">
+                        <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                            <Image
+                                Width="16"
+                                Height="16"
+                                Margin="0,0,7,0"
+                                Source="{StaticResource icon_plugDrawingImage}" />
+                            <TextBlock VerticalAlignment="Center" Text="Deshabilitar seleccionado" />
+                        </StackPanel>
+                    </Button>
                     <Button
                         x:Name="BtnRefresh"
                         Grid.Column="2"
                         Click="BtnRefresh_Click"
-                        Content="🔄  Actualizar lista"
                         Style="{StaticResource BtnGreen}"
-                        ToolTip="Vuelve a escanear las fuentes de inicio" />
+                        ToolTip="Vuelve a escanear las fuentes de inicio">
+                        <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                            <Image
+                                Width="16"
+                                Height="16"
+                                Margin="0,0,7,0"
+                                Source="{StaticResource icon_refreshDrawingImage}" />
+                            <TextBlock VerticalAlignment="Center" Text="Actualizar lista" />
+                        </StackPanel>
+                    </Button>
                 </Grid>
 
                 <Button

@@ -277,13 +277,12 @@
                         BorderBrush="{DynamicResource ThemeBtnAmberFg}"
                         BorderThickness="1"
                         CornerRadius="8">
-                        <TextBlock
+                        <Image
+                            Width="18"
+                            Height="18"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
-                            FontFamily="Segoe UI Emoji"
-                            FontSize="18"
-                            Foreground="{DynamicResource ThemeBtnAmberFg}"
-                            Text="📦" />
+                            Source="{StaticResource icon_packageDrawingImage}" />
                     </Border>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock
@@ -336,10 +335,8 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="8" />
                     <RowDefinition Height="Auto" />
-                    <!--  Fila para los botones  -->
                     <RowDefinition Height="8" />
                     <RowDefinition Height="Auto" />
-                    <!--  Fila para la barra de progreso (oculta)  -->
                     <RowDefinition Height="8" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
@@ -466,17 +463,36 @@
                         x:Name="BtnUninstall"
                         Grid.Column="0"
                         Click="BtnUninstall_Click"
-                        Content="▶ Quitar seleccionadas ( 0 )"
                         IsEnabled="False"
                         Style="{StaticResource BtnAmber}"
-                        ToolTip="Desinstala las apps marcadas en la lista" />
+                        ToolTip="Desinstala las apps marcadas en la lista">
+                        <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                            <Image
+                                Width="16"
+                                Height="16"
+                                Margin="0,0,7,0"
+                                Source="{StaticResource icon_trashDrawingImage}" />
+                            <TextBlock
+                                x:Name="TxtUninstallLabel"
+                                VerticalAlignment="Center"
+                                Text="Quitar seleccionadas ( 0 )" />
+                        </StackPanel>
+                    </Button>
                     <Button
                         x:Name="BtnRefresh"
                         Grid.Column="2"
                         Click="BtnRefresh_Click"
-                        Content="🔄 Volver a escanear"
                         Style="{StaticResource BtnGreen}"
-                        ToolTip="Vuelve a escanear las apps instaladas" />
+                        ToolTip="Vuelve a escanear las apps instaladas">
+                        <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                            <Image
+                                Width="16"
+                                Height="16"
+                                Margin="0,0,7,0"
+                                Source="{StaticResource icon_refreshDrawingImage}" />
+                            <TextBlock VerticalAlignment="Center" Text="Volver a escanear" />
+                        </StackPanel>
+                    </Button>
                 </Grid>
 
                 <!--  Panel de progreso (Oculto por defecto)  -->

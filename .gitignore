@@ -1,4 +1,16 @@
-# Ignorar carpetas de compilación y publicación
+# Salidas de compilación y publicación
 bin/
 obj/
-publish/ No newline at end of file
+publish/
+
+# Archivos locales que crea Visual Studio si abres el proyecto ahí
+.vs/
+*.user
+*.suo
+
+# SVG temporales usados para generar Icons.xaml (si aún conservas la carpeta)
+Resources/Icons/_svg/
+
+# Archivos del sistema operativo
+Thumbs.db
+Desktop.ini

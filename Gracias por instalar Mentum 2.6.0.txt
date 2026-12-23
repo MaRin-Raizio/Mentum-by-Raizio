@@ -1,0 +1,81 @@
+Gracias por instalar Mentum 2.6.0
+=================================
+
+Hola, gracias por seguir aquí y por confiar en Mentum.
+
+Esta versión se llama "El Pulso". Nació de la idea de escuchar lo que
+hace tu equipo por dentro y por fuera: el latido de tu conexión cuando
+viaja y regresa, el ritmo silencioso de tus discos, y la vida que le
+dan los colores cuando cada botón encuentra su propia forma.
+
+A veces basta un pequeño cambio para que todo un taller se sienta
+distinto. Eso es lo que buscamos con El Pulso.
+
+
+QUÉ HAY DE NUEVO
+----------------
+
+- Velocímetro de red: un dial semicircular grande con aguja animada
+  que mide descarga, subida y ping. Tarda unos 25 segundos, usa varias
+  conexiones en paralelo y ajusta su escala automáticamente (100, 500
+  o 1000 Mbps) según tu conexión.
+
+- El dial te habla: la aguja y el arco pasan de azul (descarga) a
+  dorado (subida), y abajo aparecen frases que acompañan cada etapa
+  del viaje.
+
+- Historial de velocidad: a la derecha del dial se guardan tus últimas
+  50 pruebas con fecha, bajada, subida y ping. Puedes borrarlas cuando
+  quieras.
+
+- Salud de discos (SMART): en Información del sistema ahora ves el
+  estado real de tus discos físicos (SSD u HDD), su salud, temperatura,
+  desgaste y horas de uso.
+
+- Iconos a color (Twemoji): 33 iconos vectoriales nuevos reemplazan los
+  antiguos símbolos monocromos en todos los botones y ventanas. Se ven
+  nítidos en cualquier tamaño y combinan con los tres temas (oscuro,
+  claro y navideño).
+
+- Botones a prueba de dobles clics: se corrigió el bloqueo para que
+  ninguna operación pueda ejecutarse dos veces ni mientras se crea un
+  punto de restauración.
+
+- Botón directo "Probar velocidad de red" en la ventana principal y
+  resumen del último resultado en Información del sistema.
+
+
+CÓMO PROBAR EL VELOCÍMETRO
+--------------------------
+
+1. En la ventana principal, entra a "Probar velocidad de red" (o al
+   botón dentro de Información del sistema).
+2. Pulsa "Iniciar test".
+3. Espera ~25 segundos: primero la descarga (azul), luego la subida
+   (dorado) y al final el ping.
+4. Al terminar verás los tres valores abajo y la prueba guardada en el
+   historial de la derecha.
+
+
+CONSEJOS RÁPIDOS
+----------------
+
+- En Información del sistema, el botón de refrescar (🔄 arriba a la
+  derecha) actualiza discos, salud SMART y detalles sin cerrar la
+  ventana.
+
+- El botón "Copiar" en Información del sistema ahora incluye también
+  los discos y el estado SMART en el texto que manda al portapapeles.
+
+- Si algún disco USB o virtual no reporta datos SMART, verás que omite
+  temperatura o desgaste sin dar error. Es normal.
+
+
+UN ÚLTIMO AGRADECIMIENTO
+------------------------
+
+Gracias por escuchar el pulso de Mentum y por darle sentido a cada
+línea de código.
+
+— MaRin Raizio
+   Con código y corazón

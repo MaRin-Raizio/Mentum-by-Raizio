@@ -17,8 +17,6 @@ namespace MentumLauncher
             Timeout = TimeSpan.FromSeconds(10)
         };
 
-        // No consultar más de una vez cada 24 h para respetar el rate limit
-        // público de GitHub (60 req/hora sin token).
         private static readonly TimeSpan CacheDuration = TimeSpan.FromHours(24);
 
         public static string GetInformationalVersion()
@@ -33,28 +31,18 @@ namespace MentumLauncher
                     return attr.InformationalVersion.Split('+')[0];
                 }
 
-                return assembly.GetName().Version?.ToString(3) ?? "2.5.1";
+                return assembly.GetName().Version?.ToString(3) ?? "2.6.0";
             }
             catch
             {
-                return "2.5.1";
+                return "2.6.0";
             }
         }
 
-        /// <summary>
-        /// Consulta el último release y muestra una ventana con el resultado.
-        /// El parámetro 'silent' se mantiene por compatibilidad, pero ahora
-        /// la ventana se muestra siempre.
-        /// </summary>
         public static async Task CheckForUpdatesAsync(Window owner, bool silent = false)
         {
             try
             {
-                // ═══ CACHÉ DESACTIVADA ═══
-                // Comentamos esta línea para que SIEMPRE consulte a GitHub
-                // al abrir Mentum, sin importar cuántas veces se abra en el día.
-                // if (!await ShouldCheckAsync()) return;
-
                 _client.DefaultRequestHeaders.UserAgent.Clear();
                 _client.DefaultRequestHeaders.UserAgent.ParseAdd($"MentumLauncher/{GetInformationalVersion()}");
 
@@ -90,7 +78,7 @@ namespace MentumLauncher
                     {
                         VentanaMensaje.Mostrar(
                             "Mentum — La luz compartida",
-                            "Mentum y tu camino están en armonía.\n\n" +
+                            "El pulso de Mentum late en armonía con tu equipo.\n\n" +
                             $"Tienes la última versión estable (v{currentVersionStr}).\n\n" +
                             "La chispa que llevas es la misma que ilumina a la comunidad. " +
                             "Gracias por ser parte de este viaje donde cada paso fortalece el futuro que soñamos.",
@@ -104,7 +92,7 @@ namespace MentumLauncher
                     {
                         VentanaMensaje.Mostrar(
                             "Mentum — Forjando el futuro",
-                            "El yunque sigue caliente y tú estás un paso adelante.\n\n" +
+                            "La forja sigue viva y tú estás un paso adelante.\n\n" +
                             $"Estás usando una versión de desarrollo (v{currentVersionStr}).\n" +
                             $"La última versión publicada es la v{versionStr}.\n\n" +
                             "Gracias por formar parte de esta forja invisible. " +
@@ -123,7 +111,8 @@ namespace MentumLauncher
                                 "Hay un nuevo capítulo esperando por ti.\n\n" +
                                 $"Tu versión actual: v{currentVersionStr}\n" +
                                 $"Nueva versión: v{versionStr}\n\n" +
-                                "La forja continúa y este viaje aún tiene más luz que compartir. " +
+                                "La forja continúa y el pulso sigue latiendo. " +
+                                "Este viaje aún tiene más luz que compartir. " +
                                 "¿Deseas abrir la página de descarga en GitHub?",
                             tipo: MensajeTipo.Info,
                             mostrarCancelar: true);

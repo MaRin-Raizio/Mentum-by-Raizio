@@ -18,7 +18,12 @@ namespace MentumLauncher
 {
     public partial class MainWindow : Window
     {
-        private bool _isRunning = false;
+        // ═══════════════════════════════════════════════════════════════
+        //  Bloqueo de botones: TryBeginOperation() / EndOperation()
+        //  envuelven el handler completo. RunCommand ya no toca el estado global.
+        // ═══════════════════════════════════════════════════════════════
+
+        private bool _operationInProgress = false;
         private int _lastExitCode = -1;
         private System.Threading.CancellationTokenSource? _cts = null;
         private System.Diagnostics.Stopwatch _stopwatch = new System.Diagnostics.Stopwatch();
@@ -29,7 +34,6 @@ namespace MentumLauncher
         [DllImport("user32.dll")]
         private static extern bool FlashWindowEx(ref FLASHWINFO pwfi);
 
-        // ═══ IMPORT PARA LIBERAR RAM ═══
         [DllImport("psapi.dll")]
         static extern int EmptyWorkingSet(IntPtr hProcess);
         [DllImport("kernel32.dll")]
@@ -78,6 +82,40 @@ namespace MentumLauncher
             _ = ToastNotifier.ShowAsync(
                 success ? "✅ Mentum — Operación completada" : "⚠️ Mentum — Operación con errores",
                 success ? "La operación terminó correctamente." : "Revisa el registro de acciones para más detalles.");
+        }
+
+        // ═══ CICLO DE VIDA DE OPERACIONES ═══
+
+        private bool TryBeginOperation(bool allowCancel = true)
+        {
+            if (_operationInProgress)
+            {
+                AppendLog("⚠️ Ya hay una operación en ejecución. Espera a que termine.");
+                return false;
+            }
+            _operationInProgress = true;
+            _cts = new System.Threading.CancellationTokenSource();
+            SetButtonsEnabled(false);
+            BtnCancel.Visibility = allowCancel ? Visibility.Visible : Visibility.Collapsed;
+            if (!_stopwatch.IsRunning)
+            {
+                _stopwatch.Restart();
+                _timerUI.Start();
+            }
+            return true;
+        }
+
+        private void EndOperation()
+        {
+            _operationInProgress = false;
+            try { _cts?.Dispose(); } catch { }
+            _cts = null;
+            SetButtonsEnabled(true);
+            BtnCancel.Visibility = Visibility.Collapsed;
+            _stopwatch.Stop();
+            _timerUI.Stop();
+            _lastOperationTime = DateTime.Now;
+            TimerLabel.Text = $"  última: {_stopwatch.Elapsed:mm\\:ss}";
         }
 
         private async Task<bool> EnsureRestorePointAsync(string operation)
@@ -177,13 +215,18 @@ namespace MentumLauncher
                 _ => ""
             };
 
-            BtnThemeToggle.Content = next switch
+            var nextKey = next switch
             {
-                ThemeKind.Dark => "🌙",
-                ThemeKind.Light => "☀",
-                ThemeKind.Christmas => "🎄",
-                _ => "☀"
+                ThemeKind.Dark => "icon_moonDrawingImage",
+                ThemeKind.Light => "icon_sunDrawingImage",
+                ThemeKind.Christmas => "icon_christmasDrawingImage",
+                _ => "icon_sunDrawingImage"
             };
+            if (this.FindName("ImgThemeToggle") is Image themeImg &&
+                this.TryFindResource(nextKey) is ImageSource nextImg)
+            {
+                themeImg.Source = nextImg;
+            }
 
             BtnThemeToggle.ToolTip =
                 $"Tema actual: {Label(current)} → siguiente: {Label(next)}";
@@ -220,24 +263,12 @@ namespace MentumLauncher
             }
         }
 
+        // ═══ EJECUCIÓN DE COMANDOS ═══
+
         private async Task<bool> RunCommand(string cmd, string description)
         {
-            if (_isRunning)
-            {
-                AppendLog("⚠️ Ya hay un proceso en ejecución. Espera a que termine.");
+            if (_cts?.Token.IsCancellationRequested == true)
                 return false;
-            }
-
-            _isRunning = true;
-            _cts = new System.Threading.CancellationTokenSource();
-            SetButtonsEnabled(false);
-            BtnCancel.Visibility = System.Windows.Visibility.Visible;
-
-            if (!_stopwatch.IsRunning)
-            {
-                _stopwatch.Restart();
-                _timerUI.Start();
-            }
 
             Process? process = null;
             try
@@ -274,7 +305,7 @@ namespace MentumLauncher
                 {
                     while (!process.HasExited)
                     {
-                        if (_cts.Token.IsCancellationRequested)
+                        if (_cts?.Token.IsCancellationRequested == true)
                         {
                             try { process.Kill(entireProcessTree: true); } catch { }
                             break;
@@ -283,7 +314,7 @@ namespace MentumLauncher
                     }
                 });
 
-                if (_cts.Token.IsCancellationRequested)
+                if (_cts?.Token.IsCancellationRequested == true)
                 {
                     AppendLog("⏹ Operación cancelada por el usuario.");
                     return false;
@@ -318,15 +349,81 @@ namespace MentumLauncher
             }
             finally
             {
-                _isRunning = false;
-                _cts?.Dispose();
-                _cts = null;
-                SetButtonsEnabled(true);
-                BtnCancel.Visibility = System.Windows.Visibility.Collapsed;
-                _stopwatch.Stop();
-                _timerUI.Stop();
-                _lastOperationTime = DateTime.Now;
-                TimerLabel.Text = $"  última: {_stopwatch.Elapsed:mm\\:ss}";
+                try { process?.Dispose(); } catch { }
+            }
+        }
+
+        private async Task<bool> RunPowerShell(string script, string description)
+        {
+            if (_cts?.Token.IsCancellationRequested == true)
+                return false;
+
+            Process? process = null;
+            try
+            {
+                AppendLog($"▶ {description}...");
+
+                process = new Process
+                {
+                    StartInfo = new ProcessStartInfo
+                    {
+                        FileName = "powershell.exe",
+                        Arguments = "-NoProfile -NonInteractive -EncodedCommand " + Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(script)),
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true,
+                        UseShellExecute = false,
+                        CreateNoWindow = true,
+                        StandardOutputEncoding = Encoding.UTF8,
+                        StandardErrorEncoding = Encoding.UTF8
+                    }
+                };
+
+                process.Start();
+
+                string output = await process.StandardOutput.ReadToEndAsync();
+                string error = await process.StandardError.ReadToEndAsync();
+
+                await Task.Run(() =>
+                {
+                    while (!process.HasExited)
+                    {
+                        if (_cts?.Token.IsCancellationRequested == true)
+                        {
+                            try { process.Kill(entireProcessTree: true); } catch { }
+                            break;
+                        }
+                        System.Threading.Thread.Sleep(200);
+                    }
+                });
+
+                if (_cts?.Token.IsCancellationRequested == true)
+                {
+                    AppendLog("⏹ Operación cancelada por el usuario.");
+                    return false;
+                }
+
+                int exitCode = process.ExitCode;
+                if (exitCode == 0)
+                {
+                    AppendLog($"✅ {description} ejecutado correctamente.");
+                    return true;
+                }
+                else
+                {
+                    AppendLog($"❌ {description} devolvió un error (código {exitCode}).");
+                    if (!string.IsNullOrWhiteSpace(error))
+                        AppendLog("Detalles: " + error.Trim());
+                    return false;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppendLog($"❌ Error inesperado ejecutando PowerShell: {ex.Message}");
+                return false;
+            }
+            finally
+            {
+                try { process?.Dispose(); } catch { }
             }
         }
 
@@ -380,6 +477,7 @@ namespace MentumLauncher
             BtnStartupScan.IsEnabled = enabled;
             BtnCheckDefender.IsEnabled = enabled;
             BtnBatteryReport.IsEnabled = enabled;
+            BtnSpeedTest.IsEnabled = enabled;
         }
 
         private bool _closingMessageShown = false;
@@ -389,20 +487,20 @@ namespace MentumLauncher
             if (_closingMessageShown) return;
             _closingMessageShown = true;
 
-            AppendLog("Gracias por creer en Mentum.");
-            AppendLog("Este proyecto es mi regalo al mundo, mi manera de dejar una huella.");
-            AppendLog("En la depresión encontré refugio en estas líneas de código, y hoy se transforman en esperanza compartida.");
-            AppendLog("No puedo cambiar el mundo, pero puedo dejar esta chispa, este recordatorio de que incluso lo pequeño importa.");
-            AppendLog("Hasta pronto… y que cada reparación sea también un nuevo comienzo.");
+            AppendLog("Gracias por confiar en Mentum.");
+            AppendLog("Este proyecto nació como un refugio y hoy es mi manera de dejar una huella.");
+            AppendLog("Cada reparación, cada diagnóstico y cada pulso medido llevan un poco de esa calma que encontré en el código.");
+            AppendLog("No puedo cambiar el mundo, pero puedo dejar esta chispa: el recordatorio de que incluso lo pequeño importa.");
+            AppendLog("Hasta pronto… y que tu equipo siga latiendo con fuerza.");
             AppendLog("- MaRin Raizio");
 
             var ventana = new VentanaMensaje(
                 titulo: "Mentum — Hasta pronto",
-                mensaje: "Gracias por creer en Mentum.\n" +
-                                 "Este proyecto es mi regalo al mundo, mi manera de dejar una huella.\n\n" +
-                                 "En la depresión encontré refugio en estas líneas de código, y hoy se transforman en esperanza compartida.\n" +
-                                 "No puedo cambiar el mundo, pero puedo dejar esta chispa, este recordatorio de que incluso lo pequeño importa.\n\n" +
-                                 "Hasta pronto… y que cada reparación sea también un nuevo comienzo.\n" +
+                mensaje: "Gracias por confiar en Mentum.\n" +
+                                 "Este proyecto nació como un refugio y hoy es mi manera de dejar una huella.\n\n" +
+                                 "Cada reparación, cada diagnóstico y cada pulso medido llevan un poco de esa calma que encontré en el código.\n" +
+                                 "No puedo cambiar el mundo, pero puedo dejar esta chispa: el recordatorio de que incluso lo pequeño importa.\n\n" +
+                                 "Hasta pronto… y que tu equipo siga latiendo con fuerza.\n" +
                                  "— MaRin Raizio",
                 tipo: MensajeTipo.Despedida,
                 mostrarCancelar: false
@@ -411,345 +509,382 @@ namespace MentumLauncher
             ventana.ShowDialog();
         }
 
+        // ═══ HANDLERS DE BOTONES ═══
+
         private async void BtnQuickRepair_Click(object sender, RoutedEventArgs e)
         {
-            if (!await EnsureRestorePointAsync("Reparación rápida")) return;
+            if (!TryBeginOperation()) return;
+            try
+            {
+                if (!await EnsureRestorePointAsync("Reparación rápida")) return;
 
-            ProgressBar.Value = 0;
-            int step = 100 / 2;
-            bool allOk = true;
+                ProgressBar.Value = 0;
+                int step = 100 / 2;
+                bool allOk = true;
 
-            allOk &= await RunCommand("sfc /scannow", "Verificación de archivos del sistema");
-            AdvanceProgress(step);
-            allOk &= await RunCommand("DISM /Online /Cleanup-Image /CheckHealth", "Chequeo rápido de imagen DISM");
-            AdvanceProgress(step);
+                allOk &= await RunCommand("sfc /scannow", "Verificación de archivos del sistema");
+                AdvanceProgress(step);
+                allOk &= await RunCommand("DISM /Online /Cleanup-Image /CheckHealth", "Chequeo rápido de imagen DISM");
+                AdvanceProgress(step);
 
-            UpdateProgressColor(allOk);
-            AppendLog(allOk ? "✅ Reparación rápida completada." : "⚠️ Reparación rápida finalizada con errores.");
-            NotifyCompletion(allOk);
+                UpdateProgressColor(allOk);
+                AppendLog(allOk ? "✅ Reparación rápida completada." : "⚠️ Reparación rápida finalizada con errores.");
+                NotifyCompletion(allOk);
+            }
+            finally { EndOperation(); }
         }
 
         private async void BtnRestoreImage_Click(object sender, RoutedEventArgs e)
         {
-            if (!await EnsureRestorePointAsync("Restauración de imagen DISM")) return;
+            if (!TryBeginOperation()) return;
+            try
+            {
+                if (!await EnsureRestorePointAsync("Restauración de imagen DISM")) return;
 
-            ProgressBar.Value = 0;
-            bool allOk = await RunCommand("DISM /Online /Cleanup-Image /RestoreHealth", "Restauración de imagen DISM");
-            AdvanceProgress(100);
+                ProgressBar.Value = 0;
+                bool allOk = await RunCommand("DISM /Online /Cleanup-Image /RestoreHealth", "Restauración de imagen DISM");
+                AdvanceProgress(100);
 
-            UpdateProgressColor(allOk);
-            AppendLog(allOk ? "✅ Restauración de imagen DISM completada." : "⚠️ Restauración finalizada con errores.");
-            NotifyCompletion(allOk);
+                UpdateProgressColor(allOk);
+                AppendLog(allOk ? "✅ Restauración de imagen DISM completada." : "⚠️ Restauración finalizada con errores.");
+                NotifyCompletion(allOk);
+            }
+            finally { EndOperation(); }
         }
 
         private async void BtnTempCleanup_Click(object sender, RoutedEventArgs e)
         {
-            ProgressBar.Value = 0;
-            bool allOk = await RunCommand("cleanmgr /sagerun:1", "Limpieza de archivos temporales");
-            AdvanceProgress(100);
+            if (!TryBeginOperation()) return;
+            try
+            {
+                ProgressBar.Value = 0;
+                bool allOk = await RunCommand("cleanmgr /sagerun:1", "Limpieza de archivos temporales");
+                AdvanceProgress(100);
 
-            UpdateProgressColor(allOk);
-            AppendLog(allOk ? "✅ Limpieza completada." : "⚠️ Limpieza finalizada con errores.");
-            NotifyCompletion(allOk);
+                UpdateProgressColor(allOk);
+                AppendLog(allOk ? "✅ Limpieza completada." : "⚠️ Limpieza finalizada con errores.");
+                NotifyCompletion(allOk);
+            }
+            finally { EndOperation(); }
         }
 
         private async void BtnResetNetwork_Click(object sender, RoutedEventArgs e)
         {
-            ProgressBar.Value = 0;
-            int step = 100 / 5;
-            var failed = new System.Collections.Generic.List<string>();
-
-            async Task<bool> Paso(string cmd, string desc)
+            if (!TryBeginOperation()) return;
+            try
             {
-                bool ok = await RunCommand(cmd, desc);
-                if (!ok)
-                    failed.Add(_lastExitCode >= 0 ? $"{desc} (código {_lastExitCode})" : desc);
-                AdvanceProgress(step);
-                return ok;
+                ProgressBar.Value = 0;
+                int step = 100 / 5;
+                var failed = new System.Collections.Generic.List<string>();
+
+                async Task<bool> Paso(string cmd, string desc)
+                {
+                    bool ok = await RunCommand(cmd, desc);
+                    if (!ok)
+                        failed.Add(_lastExitCode >= 0 ? $"{desc} (código {_lastExitCode})" : desc);
+                    AdvanceProgress(step);
+                    return ok;
+                }
+
+                await Paso("ipconfig /release", "Liberación de IP");
+                await Paso("ipconfig /renew", "Renovación de IP");
+                await Paso("ipconfig /flushdns", "Flush DNS");
+                bool winsockOk = await Paso("netsh winsock reset", "Reset Winsock");
+                bool tcpipOk = await Paso("netsh int ip reset", "Reset TCP/IP");
+
+                bool allOk = failed.Count == 0;
+                UpdateProgressColor(allOk);
+                AppendLog(allOk
+                    ? "✅ Reinicio de red completado."
+                    : $"⚠️ Reinicio de red finalizado con errores en: {string.Join(", ", failed)}.");
+
+                if (winsockOk || tcpipOk)
+                    AppendLog("🔄 Reinicia el equipo para que el restablecimiento de Winsock y TCP/IP se aplique por completo.");
+
+                NotifyCompletion(allOk);
             }
-
-            await Paso("ipconfig /release", "Liberación de IP");
-            await Paso("ipconfig /renew", "Renovación de IP");
-            await Paso("ipconfig /flushdns", "Flush DNS");
-            bool winsockOk = await Paso("netsh winsock reset", "Reset Winsock");
-            bool tcpipOk = await Paso("netsh int ip reset", "Reset TCP/IP");
-
-            bool allOk = failed.Count == 0;
-            UpdateProgressColor(allOk);
-            AppendLog(allOk
-                ? "✅ Reinicio de red completado."
-                : $"⚠️ Reinicio de red finalizado con errores en: {string.Join(", ", failed)}.");
-
-            if (winsockOk || tcpipOk)
-                AppendLog("🔄 Reinicia el equipo para que el restablecimiento de Winsock y TCP/IP se aplique por completo.");
-
-            NotifyCompletion(allOk);
+            finally { EndOperation(); }
         }
 
         private async void BtnDeepScan_Click(object sender, RoutedEventArgs e)
         {
-            ProgressBar.Value = 0;
-            bool allOk = await RunCommand("DISM /Online /Cleanup-Image /ScanHealth", "Escaneo profundo DISM");
-            AdvanceProgress(100);
+            if (!TryBeginOperation()) return;
+            try
+            {
+                ProgressBar.Value = 0;
+                bool allOk = await RunCommand("DISM /Online /Cleanup-Image /ScanHealth", "Escaneo profundo DISM");
+                AdvanceProgress(100);
 
-            UpdateProgressColor(allOk);
-            AppendLog(allOk ? "✅ Escaneo profundo completado." : "⚠️ Escaneo finalizado con errores.");
-            NotifyCompletion(allOk);
+                UpdateProgressColor(allOk);
+                AppendLog(allOk ? "✅ Escaneo profundo completado." : "⚠️ Escaneo finalizado con errores.");
+                NotifyCompletion(allOk);
+            }
+            finally { EndOperation(); }
         }
 
         private async void BtnDiskCheck_Click(object sender, RoutedEventArgs e)
         {
-            var confirm = new VentanaMensaje("Confirmar CHKDSK", "CHKDSK puede tardar varios minutos y requerir un reinicio del sistema.\n\n¿Deseas continuar?", MensajeTipo.Advertencia, true);
-            confirm.Owner = this;
-            confirm.ShowDialog();
-            if (!confirm.Confirmado) return;
+            if (!TryBeginOperation()) return;
+            try
+            {
+                var confirm = new VentanaMensaje("Confirmar CHKDSK", "CHKDSK puede tardar varios minutos y requerir un reinicio del sistema.\n\n¿Deseas continuar?", MensajeTipo.Advertencia, true);
+                confirm.Owner = this;
+                confirm.ShowDialog();
+                if (!confirm.Confirmado) return;
 
-            if (!await EnsureRestorePointAsync("Comprobación de disco CHKDSK")) return;
+                if (!await EnsureRestorePointAsync("Comprobación de disco CHKDSK")) return;
 
-            ProgressBar.Value = 0;
-            bool allOk = await RunCommand("chkdsk C: /F /R", "Comprobación de disco CHKDSK");
-            AdvanceProgress(100);
+                ProgressBar.Value = 0;
+                bool allOk = await RunCommand("chkdsk C: /F /R", "Comprobación de disco CHKDSK");
+                AdvanceProgress(100);
 
-            UpdateProgressColor(allOk);
-            AppendLog(allOk ? "✅ Comprobación de disco completada." : "⚠️ CHKDSK finalizado con errores.");
-            NotifyCompletion(allOk);
+                UpdateProgressColor(allOk);
+                AppendLog(allOk ? "✅ Comprobación de disco completada." : "⚠️ CHKDSK finalizado con errores.");
+                NotifyCompletion(allOk);
+            }
+            finally { EndOperation(); }
         }
 
         private async void BtnDiskOptimization_Click(object sender, RoutedEventArgs e)
         {
-            ProgressBar.Value = 0;
-            bool allOk = await RunCommand("defrag C: /O", "Optimización de disco");
-            AdvanceProgress(100);
+            if (!TryBeginOperation()) return;
+            try
+            {
+                ProgressBar.Value = 0;
+                bool allOk = await RunCommand("defrag C: /O", "Optimización de disco");
+                AdvanceProgress(100);
 
-            UpdateProgressColor(allOk);
-            AppendLog(allOk ? "✅ Optimización completada." : "⚠️ Optimización finalizada con errores.");
-            NotifyCompletion(allOk);
+                UpdateProgressColor(allOk);
+                AppendLog(allOk ? "✅ Optimización completada." : "⚠️ Optimización finalizada con errores.");
+                NotifyCompletion(allOk);
+            }
+            finally { EndOperation(); }
         }
 
         private async void BtnDeepClean_Click(object sender, RoutedEventArgs e)
         {
-            var confirmClean = new VentanaMensaje("Confirmar limpieza profunda", "Esta operación eliminará cachés, temporales, Prefetch, la papelera de reciclaje y (si existe) la carpeta Windows.old de la actualización anterior.\n\nNo se puede deshacer. ¿Deseas continuar?", MensajeTipo.Advertencia, true);
-            confirmClean.Owner = this;
-            confirmClean.ShowDialog();
-            if (!confirmClean.Confirmado) return;
-
-            if (!await EnsureRestorePointAsync("Limpieza profunda del sistema")) return;
-
-            ProgressBar.Value = 0;
-            int step = 100 / 9; // 9 pasos ahora
-            bool allOk = true;
-
-            AppendLog("🧹 Iniciando limpieza profunda del sistema...");
-
-            // 1. Cleanmgr
-            AppendLog("▶ Configurando cleanmgr para limpieza completa...");
-            await Task.Run(() =>
-            {
-                try
-                {
-                    string[] categories = {
-                        "Active Setup Temp Folders", "BranchCache", "Content Indexer Cleaner",
-                        "D3D Shader Cache", "Delivery Optimization Files", "Device Driver Packages",
-                        "Diagnostic Data Viewer database files", "Downloaded Program Files",
-                        "Internet Cache Files", "Memory Dump Files", "Offline Pages Files",
-                        "Old ChkDsk Files", "Previous Installations", "Recycle Bin",
-                        "RetailDemo Offline Content", "Service Pack Cleanup",
-                        "Setup Log Files", "System error memory dump files",
-                        "System error minidump files", "Temporary Files",
-                        "Temporary Setup Files", "Temporary Sync Files",
-                        "Thumbnail Cache", "Update Cleanup", "Upgrade Discarded Files",
-                        "User file versions", "Windows Defender", "Windows Error Reporting Files",
-                        "Windows ESD installation files", "Windows Upgrade Log Files"
-                    };
-                    foreach (var cat in categories)
-                    {
-                        try
-                        {
-                            using var key = Microsoft.Win32.Registry.LocalMachine.CreateSubKey(
-                                $@"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VolumeCaches\{cat}");
-                            key?.SetValue("StateFlags0064", 2, Microsoft.Win32.RegistryValueKind.DWord);
-                        }
-                        catch { }
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Dispatcher.Invoke(() => AppendLog($"⚠️ Error configurando registro: {ex.Message}"));
-                }
-            });
-            AppendLog("✅ Cleanmgr configurado.");
-            AdvanceProgress(step);
-
-            allOk &= await RunCommand("cleanmgr /sagerun:64", "Limpieza completa con cleanmgr");
-            AdvanceProgress(step);
-
-            // 2. Windows Update cache
-            allOk &= await RunCommand("net stop wuauserv", "Detener servicio Windows Update");
-            AdvanceProgress(step);
-            await Task.Run(() =>
-            {
-                try
-                {
-                    string wuPath = @"C:\Windows\SoftwareDistribution\Download";
-                    if (System.IO.Directory.Exists(wuPath))
-                    {
-                        foreach (var f in System.IO.Directory.GetFiles(wuPath, "*", System.IO.SearchOption.AllDirectories))
-                            try { System.IO.File.Delete(f); } catch { }
-                        foreach (var d in System.IO.Directory.GetDirectories(wuPath))
-                            try { System.IO.Directory.Delete(d, true); } catch { }
-                    }
-                    Dispatcher.Invoke(() => AppendLog("✅ Caché de Windows Update eliminada."));
-                }
-                catch (Exception ex)
-                {
-                    Dispatcher.Invoke(() => AppendLog($"⚠️ Error limpiando Windows Update: {ex.Message}"));
-                }
-            });
-            await RunCommand("net start wuauserv", "Reiniciar servicio Windows Update");
-            AdvanceProgress(step);
-
-            // 3. Temp
-            await Task.Run(() =>
-            {
-                string[] tempPaths = {
-                    System.IO.Path.GetTempPath(),
-                    @"C:\Windows\Temp"
-                };
-                int deleted = 0;
-                foreach (var path in tempPaths)
-                {
-                    if (!System.IO.Directory.Exists(path)) continue;
-                    foreach (var f in System.IO.Directory.GetFiles(path))
-                        try { System.IO.File.Delete(f); deleted++; } catch { }
-                    foreach (var d in System.IO.Directory.GetDirectories(path))
-                        try { System.IO.Directory.Delete(d, true); deleted++; } catch { }
-                }
-                Dispatcher.Invoke(() => AppendLog($"✅ Carpetas Temp limpiadas ({deleted} elementos eliminados)."));
-            });
-            AdvanceProgress(step);
-
-            // 4. Prefetch
-            await Task.Run(() =>
-            {
-                string prefetch = @"C:\Windows\Prefetch";
-                int deleted = 0;
-                if (System.IO.Directory.Exists(prefetch))
-                {
-                    foreach (var f in System.IO.Directory.GetFiles(prefetch, "*.pf"))
-                        try { System.IO.File.Delete(f); deleted++; } catch { }
-                }
-                Dispatcher.Invoke(() => AppendLog($"✅ Prefetch limpiado ({deleted} archivos eliminados)."));
-            });
-            AdvanceProgress(step);
-
-            // 5. Papelera de reciclaje
-            allOk &= await RunPowerShell(
-                "Clear-RecycleBin -Force -ErrorAction SilentlyContinue",
-                "Vaciar papelera de reciclaje");
-            AdvanceProgress(step);
-
-            // 6. Miniaturas
-            await Task.Run(() =>
-            {
-                string thumbPath = System.IO.Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    @"Microsoft\Windows\Explorer");
-                int deleted = 0;
-                if (System.IO.Directory.Exists(thumbPath))
-                {
-                    foreach (var f in System.IO.Directory.GetFiles(thumbPath, "thumbcache_*.db"))
-                        try { System.IO.File.Delete(f); deleted++; } catch { }
-                }
-                Dispatcher.Invoke(() => AppendLog($"✅ Caché de miniaturas limpiada ({deleted} archivos eliminados)."));
-            });
-            AdvanceProgress(step);
-
-            // 7. Windows.old (NUEVO INTEGRADO)
-            if (System.IO.Directory.Exists(@"C:\Windows.old"))
-            {
-                allOk &= await CleanWindowsOldInternal();
-            }
-            else
-            {
-                AppendLog("ℹ️ No se encontró C:\\Windows.old. Omitiendo paso.");
-            }
-            AdvanceProgress(step);
-
-            UpdateProgressColor(allOk);
-            AppendLog(allOk
-                ? "✅ Limpieza profunda completada."
-                : "⚠️ Limpieza profunda finalizada con algunos errores.");
-            NotifyCompletion(allOk);
-        }
-
-        // ═══ NUEVO: LIBERAR MEMORIA RAM ═══
-        private async void BtnFreeRam_Click(object sender, RoutedEventArgs e)
-        {
-            if (_isRunning) return;
-
-            ProgressBar.Value = 0;
-            AppendLog("⚡ Iniciando liberación de memoria RAM...");
-            AppendLog("ℹ️ Nota: Windows gestiona la RAM automáticamente, pero este proceso vaciará la memoria en espera para aliviar el sistema.");
-
+            if (!TryBeginOperation()) return;
             try
             {
-                var memBefore = new MEMORYSTATUSEX();
-                memBefore.dwLength = (uint)Marshal.SizeOf(typeof(MEMORYSTATUSEX));
-                GlobalMemoryStatusEx(memBefore);
-                ulong freeRamBefore = memBefore.ullAvailPhys;
+                var confirmClean = new VentanaMensaje("Confirmar limpieza profunda", "Esta operación eliminará cachés, temporales, Prefetch, la papelera de reciclaje y (si existe) la carpeta Windows.old de la actualización anterior.\n\nNo se puede deshacer. ¿Deseas continuar?", MensajeTipo.Advertencia, true);
+                confirmClean.Owner = this;
+                confirmClean.ShowDialog();
+                if (!confirmClean.Confirmado) return;
 
-                int procesosLimpiados = 0;
+                if (!await EnsureRestorePointAsync("Limpieza profunda del sistema")) return;
+
+                ProgressBar.Value = 0;
+                int step = 100 / 9;
+                bool allOk = true;
+
+                AppendLog("🧹 Iniciando limpieza profunda del sistema...");
+
+                AppendLog("▶ Configurando cleanmgr para limpieza completa...");
+                await Task.Run(() =>
+                {
+                    try
+                    {
+                        string[] categories = {
+                            "Active Setup Temp Folders", "BranchCache", "Content Indexer Cleaner",
+                            "D3D Shader Cache", "Delivery Optimization Files", "Device Driver Packages",
+                            "Diagnostic Data Viewer database files", "Downloaded Program Files",
+                            "Internet Cache Files", "Memory Dump Files", "Offline Pages Files",
+                            "Old ChkDsk Files", "Previous Installations", "Recycle Bin",
+                            "RetailDemo Offline Content", "Service Pack Cleanup",
+                            "Setup Log Files", "System error memory dump files",
+                            "System error minidump files", "Temporary Files",
+                            "Temporary Setup Files", "Temporary Sync Files",
+                            "Thumbnail Cache", "Update Cleanup", "Upgrade Discarded Files",
+                            "User file versions", "Windows Defender", "Windows Error Reporting Files",
+                            "Windows ESD installation files", "Windows Upgrade Log Files"
+                        };
+                        foreach (var cat in categories)
+                        {
+                            try
+                            {
+                                using var key = Microsoft.Win32.Registry.LocalMachine.CreateSubKey(
+                                    $@"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VolumeCaches\{cat}");
+                                key?.SetValue("StateFlags0064", 2, Microsoft.Win32.RegistryValueKind.DWord);
+                            }
+                            catch { }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Dispatcher.Invoke(() => AppendLog($"⚠️ Error configurando registro: {ex.Message}"));
+                    }
+                });
+                AppendLog("✅ Cleanmgr configurado.");
+                AdvanceProgress(step);
+
+                allOk &= await RunCommand("cleanmgr /sagerun:64", "Limpieza completa con cleanmgr");
+                AdvanceProgress(step);
+
+                allOk &= await RunCommand("net stop wuauserv", "Detener servicio Windows Update");
+                AdvanceProgress(step);
+                await Task.Run(() =>
+                {
+                    try
+                    {
+                        string wuPath = @"C:\Windows\SoftwareDistribution\Download";
+                        if (System.IO.Directory.Exists(wuPath))
+                        {
+                            foreach (var f in System.IO.Directory.GetFiles(wuPath, "*", System.IO.SearchOption.AllDirectories))
+                                try { System.IO.File.Delete(f); } catch { }
+                            foreach (var d in System.IO.Directory.GetDirectories(wuPath))
+                                try { System.IO.Directory.Delete(d, true); } catch { }
+                        }
+                        Dispatcher.Invoke(() => AppendLog("✅ Caché de Windows Update eliminada."));
+                    }
+                    catch (Exception ex)
+                    {
+                        Dispatcher.Invoke(() => AppendLog($"⚠️ Error limpiando Windows Update: {ex.Message}"));
+                    }
+                });
+                await RunCommand("net start wuauserv", "Reiniciar servicio Windows Update");
+                AdvanceProgress(step);
 
                 await Task.Run(() =>
                 {
-                    foreach (var process in Process.GetProcesses())
+                    string[] tempPaths = {
+                        System.IO.Path.GetTempPath(),
+                        @"C:\Windows\Temp"
+                    };
+                    int deleted = 0;
+                    foreach (var path in tempPaths)
                     {
-                        try
-                        {
-                            IntPtr hProcess = OpenProcess(0x0100 | 0x0400, false, process.Id);
-                            if (hProcess != IntPtr.Zero)
-                            {
-                                if (EmptyWorkingSet(hProcess) != 0)
-                                    procesosLimpiados++;
-
-                                CloseHandle(hProcess);
-                            }
-                        }
-                        catch { }
+                        if (!System.IO.Directory.Exists(path)) continue;
+                        foreach (var f in System.IO.Directory.GetFiles(path))
+                            try { System.IO.File.Delete(f); deleted++; } catch { }
+                        foreach (var d in System.IO.Directory.GetDirectories(path))
+                            try { System.IO.Directory.Delete(d, true); deleted++; } catch { }
                     }
+                    Dispatcher.Invoke(() => AppendLog($"✅ Carpetas Temp limpiadas ({deleted} elementos eliminados)."));
                 });
+                AdvanceProgress(step);
 
-                await Task.Delay(1000);
-                var memAfter = new MEMORYSTATUSEX();
-                memAfter.dwLength = (uint)Marshal.SizeOf(typeof(MEMORYSTATUSEX));
-                GlobalMemoryStatusEx(memAfter);
-                ulong freeRamAfter = memAfter.ullAvailPhys;
-
-                long diffBytes = (long)freeRamAfter - (long)freeRamBefore;
-                long diffMb = diffBytes / (1024 * 1024);
-
-                ProgressBar.Value = 100;
-                UpdateProgressColor(true);
-
-                if (diffMb > 0)
+                await Task.Run(() =>
                 {
-                    AppendLog($"✅ Memoria liberada. Se recuperaron {diffMb} MB de RAM ({procesosLimpiados} procesos optimizados).");
-                    ToastNotifier.ShowAsync("Mentum", $"Se liberaron {diffMb} MB de RAM.");
+                    string prefetch = @"C:\Windows\Prefetch";
+                    int deleted = 0;
+                    if (System.IO.Directory.Exists(prefetch))
+                    {
+                        foreach (var f in System.IO.Directory.GetFiles(prefetch, "*.pf"))
+                            try { System.IO.File.Delete(f); deleted++; } catch { }
+                    }
+                    Dispatcher.Invoke(() => AppendLog($"✅ Prefetch limpiado ({deleted} archivos eliminados)."));
+                });
+                AdvanceProgress(step);
+
+                allOk &= await RunPowerShell(
+                    "Clear-RecycleBin -Force -ErrorAction SilentlyContinue",
+                    "Vaciar papelera de reciclaje");
+                AdvanceProgress(step);
+
+                await Task.Run(() =>
+                {
+                    string thumbPath = System.IO.Path.Combine(
+                        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                        @"Microsoft\Windows\Explorer");
+                    int deleted = 0;
+                    if (System.IO.Directory.Exists(thumbPath))
+                    {
+                        foreach (var f in System.IO.Directory.GetFiles(thumbPath, "thumbcache_*.db"))
+                            try { System.IO.File.Delete(f); deleted++; } catch { }
+                    }
+                    Dispatcher.Invoke(() => AppendLog($"✅ Caché de miniaturas limpiada ({deleted} archivos eliminados)."));
+                });
+                AdvanceProgress(step);
+
+                if (System.IO.Directory.Exists(@"C:\Windows.old"))
+                {
+                    allOk &= await CleanWindowsOldInternal();
                 }
                 else
                 {
-                    AppendLog($"✅ Memoria optimizada. Tu sistema ya estaba eficiente ({procesosLimpiados} procesos ajustados).");
-                    ToastNotifier.ShowAsync("Mentum", "La memoria ya estaba optimizada.");
+                    AppendLog("ℹ️ No se encontró C:\\Windows.old. Omitiendo paso.");
                 }
+                AdvanceProgress(step);
 
-                NotifyCompletion(true);
+                UpdateProgressColor(allOk);
+                AppendLog(allOk
+                    ? "✅ Limpieza profunda completada."
+                    : "⚠️ Limpieza profunda finalizada con algunos errores.");
+                NotifyCompletion(allOk);
             }
-            catch (Exception ex)
+            finally { EndOperation(); }
+        }
+
+        private async void BtnFreeRam_Click(object sender, RoutedEventArgs e)
+        {
+            if (!TryBeginOperation()) return;
+            try
             {
-                AppendLog($"❌ Error al liberar RAM: {ex.Message}");
-                UpdateProgressColor(false);
-                NotifyCompletion(false);
+                ProgressBar.Value = 0;
+                AppendLog("⚡ Iniciando liberación de memoria RAM...");
+                AppendLog("ℹ️ Nota: Windows gestiona la RAM automáticamente, pero este proceso vaciará la memoria en espera para aliviar el sistema.");
+
+                try
+                {
+                    var memBefore = new MEMORYSTATUSEX();
+                    memBefore.dwLength = (uint)Marshal.SizeOf(typeof(MEMORYSTATUSEX));
+                    GlobalMemoryStatusEx(memBefore);
+                    ulong freeRamBefore = memBefore.ullAvailPhys;
+
+                    int procesosLimpiados = 0;
+
+                    await Task.Run(() =>
+                    {
+                        foreach (var process in Process.GetProcesses())
+                        {
+                            try
+                            {
+                                IntPtr hProcess = OpenProcess(0x0100 | 0x0400, false, process.Id);
+                                if (hProcess != IntPtr.Zero)
+                                {
+                                    if (EmptyWorkingSet(hProcess) != 0)
+                                        procesosLimpiados++;
+
+                                    CloseHandle(hProcess);
+                                }
+                            }
+                            catch { }
+                        }
+                    });
+
+                    await Task.Delay(1000);
+                    var memAfter = new MEMORYSTATUSEX();
+                    memAfter.dwLength = (uint)Marshal.SizeOf(typeof(MEMORYSTATUSEX));
+                    GlobalMemoryStatusEx(memAfter);
+                    ulong freeRamAfter = memAfter.ullAvailPhys;
+
+                    long diffBytes = (long)freeRamAfter - (long)freeRamBefore;
+                    long diffMb = diffBytes / (1024 * 1024);
+
+                    ProgressBar.Value = 100;
+                    UpdateProgressColor(true);
+
+                    if (diffMb > 0)
+                    {
+                        AppendLog($"✅ Memoria liberada. Se recuperaron {diffMb} MB de RAM ({procesosLimpiados} procesos optimizados).");
+                        ToastNotifier.ShowAsync("Mentum", $"Se liberaron {diffMb} MB de RAM.");
+                    }
+                    else
+                    {
+                        AppendLog($"✅ Memoria optimizada. Tu sistema ya estaba eficiente ({procesosLimpiados} procesos ajustados).");
+                        ToastNotifier.ShowAsync("Mentum", "La memoria ya estaba optimizada.");
+                    }
+
+                    NotifyCompletion(true);
+                }
+                catch (Exception ex)
+                {
+                    AppendLog($"❌ Error al liberar RAM: {ex.Message}");
+                    UpdateProgressColor(false);
+                    NotifyCompletion(false);
+                }
             }
+            finally { EndOperation(); }
         }
 
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
@@ -771,40 +906,42 @@ namespace MentumLauncher
         [DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
         static extern bool GlobalMemoryStatusEx([In, Out] MEMORYSTATUSEX lpBuffer);
 
-        // ═══ NUEVO: ELIMINAR WINDOWS.OLD (Botón independiente) ═══
         private async void BtnCleanWindowsOld_Click(object sender, RoutedEventArgs e)
         {
-            var confirm = new VentanaMensaje(
-                "Eliminar Windows.old",
-                "La carpeta 'Windows.old' contiene los archivos de tu sistema operativo anterior. " +
-                "Si todo funciona bien, es seguro eliminarla para recuperar decenas de GB.\n\n" +
-                "¿Deseas eliminarla permanentemente?",
-                MensajeTipo.Advertencia,
-                true);
-            confirm.Owner = this;
-            confirm.ShowDialog();
-            if (!confirm.Confirmado) return;
-
-            if (!await EnsureRestorePointAsync("Eliminar Windows.old")) return;
-
-            ProgressBar.Value = 0;
-            bool allOk = await CleanWindowsOldInternal();
-            AdvanceProgress(100);
-
-            UpdateProgressColor(allOk);
-            if (allOk)
+            if (!TryBeginOperation()) return;
+            try
             {
-                ToastNotifier.ShowAsync("Mentum", "Windows.old eliminado correctamente.");
+                var confirm = new VentanaMensaje(
+                    "Eliminar Windows.old",
+                    "La carpeta 'Windows.old' contiene los archivos de tu sistema operativo anterior. " +
+                    "Si todo funciona bien, es seguro eliminarla para recuperar decenas de GB.\n\n" +
+                    "¿Deseas eliminarla permanentemente?",
+                    MensajeTipo.Advertencia,
+                    true);
+                confirm.Owner = this;
+                confirm.ShowDialog();
+                if (!confirm.Confirmado) return;
+
+                if (!await EnsureRestorePointAsync("Eliminar Windows.old")) return;
+
+                ProgressBar.Value = 0;
+                bool allOk = await CleanWindowsOldInternal();
+                AdvanceProgress(100);
+
+                UpdateProgressColor(allOk);
+                if (allOk)
+                {
+                    ToastNotifier.ShowAsync("Mentum", "Windows.old eliminado correctamente.");
+                }
+                NotifyCompletion(allOk);
             }
-            NotifyCompletion(allOk);
+            finally { EndOperation(); }
         }
 
-        // Función interna reutilizable para borrar Windows.old (CORREGIDA)
         private async Task<bool> CleanWindowsOldInternal()
         {
             string winOldPath = @"C:\Windows.old";
 
-            // 1. Verificación de existencia con ruta extendida
             if (!System.IO.Directory.Exists(@"\\?\C:\Windows.old") && !System.IO.Directory.Exists(winOldPath))
             {
                 AppendLog("ℹ️ La carpeta C:\\Windows.old no existe o ya fue eliminada.");
@@ -813,19 +950,14 @@ namespace MentumLauncher
 
             AppendLog("🧹 Preparando para eliminar C:\\Windows.old (puede tardar unos minutos)...");
 
-            // 2. Usamos la ruta extendida (\\?\) para evitar problemas con nombres largos
             string extendedPath = @"\\?\C:\Windows.old";
 
-            // 3. Encadenamos los comandos con && para que solo avance si el anterior tiene éxito
-            // /A: Da la propiedad a Administradores. /D Y: Responde "Sí" automáticamente.
-            // /C: Continúa ante errores de archivos. /T: Recursivo.
             string cmd = $"takeown /f \"{extendedPath}\" /r /a /d y && " +
                          $"icacls \"{extendedPath}\" /grant *S-1-5-32-544:F /t /c && " +
                          $"rd /s /q \"{extendedPath}\"";
 
             bool ok = await RunCommand(cmd, "Eliminación de Windows.old");
 
-            // 4. Verificamos si realmente se eliminó después del comando
             if (ok && !System.IO.Directory.Exists(winOldPath))
             {
                 AppendLog("✅ Windows.old eliminado correctamente. Espacio recuperado.");
@@ -846,52 +978,66 @@ namespace MentumLauncher
 
         private async void BtnFullMaintenance_Click(object sender, RoutedEventArgs e)
         {
-            var confirmFull = new VentanaMensaje("Confirmar mantenimiento completo", "El mantenimiento completo ejecuta SFC, DISM, CHKDSK, desfragmentación, limpieza de historial, accesos directos y elimina Windows.old.\n\nPuede tardar más de 30 minutos. ¿Deseas continuar?", MensajeTipo.Advertencia, true);
-            confirmFull.Owner = this;
-            confirmFull.ShowDialog();
-            if (!confirmFull.Confirmado) return;
-
-            if (!await EnsureRestorePointAsync("Mantenimiento completo del sistema")) return;
-
-            ProgressBar.Value = 0;
-            int fullStep = 100 / 7; // 7 pasos ahora
-            bool allOk = true;
-
-            allOk &= await RunCommand("sfc /scannow", "Verificación de archivos del sistema"); AdvanceProgress(fullStep);
-            allOk &= await RunCommand("DISM /Online /Cleanup-Image /RestoreHealth", "Restauración de imagen DISM"); AdvanceProgress(fullStep);
-            allOk &= await RunCommand("chkdsk C: /F /R", "Comprobación de disco CHKDSK"); AdvanceProgress(fullStep);
-            allOk &= await RunCommand("defrag C: /O", "Optimización de disco"); AdvanceProgress(fullStep);
-            await CleanHistoryInternal(); AdvanceProgress(fullStep);
-            await FixShortcutsInternal(); AdvanceProgress(fullStep);
-
-            // Integración en Mantenimiento
-            if (System.IO.Directory.Exists(@"C:\Windows.old"))
+            if (!TryBeginOperation()) return;
+            try
             {
-                allOk &= await CleanWindowsOldInternal();
-            }
-            else
-            {
-                AppendLog("ℹ️ No se encontró C:\\Windows.old. Omitiendo paso.");
-            }
-            AdvanceProgress(fullStep);
+                var confirmFull = new VentanaMensaje("Confirmar mantenimiento completo", "El mantenimiento completo ejecuta SFC, DISM, CHKDSK, desfragmentación, limpieza de historial, accesos directos y elimina Windows.old.\n\nPuede tardar más de 30 minutos. ¿Deseas continuar?", MensajeTipo.Advertencia, true);
+                confirmFull.Owner = this;
+                confirmFull.ShowDialog();
+                if (!confirmFull.Confirmado) return;
 
-            UpdateProgressColor(allOk);
-            AppendLog(allOk ? "✅ Mantenimiento completo finalizado." : "⚠️ Mantenimiento completo finalizado con errores.");
-            NotifyCompletion(allOk);
+                if (!await EnsureRestorePointAsync("Mantenimiento completo del sistema")) return;
+
+                ProgressBar.Value = 0;
+                int fullStep = 100 / 7;
+                bool allOk = true;
+
+                allOk &= await RunCommand("sfc /scannow", "Verificación de archivos del sistema"); AdvanceProgress(fullStep);
+                allOk &= await RunCommand("DISM /Online /Cleanup-Image /RestoreHealth", "Restauración de imagen DISM"); AdvanceProgress(fullStep);
+                allOk &= await RunCommand("chkdsk C: /F /R", "Comprobación de disco CHKDSK"); AdvanceProgress(fullStep);
+                allOk &= await RunCommand("defrag C: /O", "Optimización de disco"); AdvanceProgress(fullStep);
+                await CleanHistoryInternal(); AdvanceProgress(fullStep);
+                await FixShortcutsInternal(); AdvanceProgress(fullStep);
+
+                if (System.IO.Directory.Exists(@"C:\Windows.old"))
+                {
+                    allOk &= await CleanWindowsOldInternal();
+                }
+                else
+                {
+                    AppendLog("ℹ️ No se encontró C:\\Windows.old. Omitiendo paso.");
+                }
+                AdvanceProgress(fullStep);
+
+                UpdateProgressColor(allOk);
+                AppendLog(allOk ? "✅ Mantenimiento completo finalizado." : "⚠️ Mantenimiento completo finalizado con errores.");
+                NotifyCompletion(allOk);
+            }
+            finally { EndOperation(); }
         }
 
         private async void BtnSystemInfo_Click(object sender, RoutedEventArgs e)
         {
-            ProgressBar.Value = 0;
-            bool allOk = await RunCommand("systeminfo", "Información del sistema");
-            AdvanceProgress(100);
+            bool openWindow = false;
+            if (!TryBeginOperation()) return;
+            try
+            {
+                ProgressBar.Value = 0;
+                bool allOk = await RunCommand("systeminfo", "Información del sistema");
+                AdvanceProgress(100);
 
-            UpdateProgressColor(allOk);
-            AppendLog(allOk ? "✅ Información del sistema mostrada." : "⚠️ Información del sistema finalizada con errores.");
+                UpdateProgressColor(allOk);
+                AppendLog(allOk ? "✅ Información del sistema mostrada." : "⚠️ Información del sistema finalizada con errores.");
+                openWindow = true;
+            }
+            finally { EndOperation(); }
 
-            VentanaInfoSistema ventana = new VentanaInfoSistema();
-            ventana.Owner = this;
-            ventana.ShowDialog();
+            if (openWindow)
+            {
+                VentanaInfoSistema ventana = new VentanaInfoSistema();
+                ventana.Owner = this;
+                ventana.ShowDialog();
+            }
         }
 
         private void BtnAvanzado_Click(object sender, RoutedEventArgs e)
@@ -930,100 +1076,12 @@ namespace MentumLauncher
             }
         }
 
-        private async Task<bool> RunPowerShell(string script, string description)
+        private void BtnSpeedTest_Click(object sender, RoutedEventArgs e)
         {
-            if (_isRunning)
-            {
-                AppendLog("⚠️ Ya hay un proceso en ejecución. Espera a que termine.");
-                return false;
-            }
-
-            _isRunning = true;
-            _cts = new System.Threading.CancellationTokenSource();
-            SetButtonsEnabled(false);
-            BtnCancel.Visibility = System.Windows.Visibility.Visible;
-
-            if (!_stopwatch.IsRunning)
-            {
-                _stopwatch.Restart();
-                _timerUI.Start();
-            }
-
-            Process? process = null;
-            try
-            {
-                AppendLog($"▶ {description}...");
-
-                process = new Process
-                {
-                    StartInfo = new ProcessStartInfo
-                    {
-                        FileName = "powershell.exe",
-                        Arguments = "-NoProfile -NonInteractive -EncodedCommand " + Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(script)),
-                        RedirectStandardOutput = true,
-                        RedirectStandardError = true,
-                        UseShellExecute = false,
-                        CreateNoWindow = true,
-                        StandardOutputEncoding = Encoding.UTF8,
-                        StandardErrorEncoding = Encoding.UTF8
-                    }
-                };
-
-                process.Start();
-
-                string output = await process.StandardOutput.ReadToEndAsync();
-                string error = await process.StandardError.ReadToEndAsync();
-
-                await Task.Run(() =>
-                {
-                    while (!process.HasExited)
-                    {
-                        if (_cts.Token.IsCancellationRequested)
-                        {
-                            try { process.Kill(entireProcessTree: true); } catch { }
-                            break;
-                        }
-                        System.Threading.Thread.Sleep(200);
-                    }
-                });
-
-                if (_cts.Token.IsCancellationRequested)
-                {
-                    AppendLog("⏹ Operación cancelada por el usuario.");
-                    return false;
-                }
-
-                int exitCode = process.ExitCode;
-                if (exitCode == 0)
-                {
-                    AppendLog($"✅ {description} ejecutado correctamente.");
-                    return true;
-                }
-                else
-                {
-                    AppendLog($"❌ {description} devolvió un error (código {exitCode}).");
-                    if (!string.IsNullOrWhiteSpace(error))
-                        AppendLog("Detalles: " + error.Trim());
-                    return false;
-                }
-            }
-            catch (Exception ex)
-            {
-                AppendLog($"❌ Error inesperado ejecutando PowerShell: {ex.Message}");
-                return false;
-            }
-            finally
-            {
-                _isRunning = false;
-                _cts?.Dispose();
-                _cts = null;
-                SetButtonsEnabled(true);
-                BtnCancel.Visibility = System.Windows.Visibility.Collapsed;
-                _stopwatch.Stop();
-                _timerUI.Stop();
-                _lastOperationTime = DateTime.Now;
-                TimerLabel.Text = $"  última: {_stopwatch.Elapsed:mm\\:ss}";
-            }
+            AppendLog("🏎 Abriendo test de velocidad de red...");
+            var ventana = new VentanaVelocimetro(this);
+            ventana.Owner = this;
+            ventana.ShowDialog();
         }
 
         private void BtnThemeToggle_Click(object sender, RoutedEventArgs e)
@@ -1033,9 +1091,8 @@ namespace MentumLauncher
 
             if (ThemeManager.Current == ThemeKind.Christmas)
             {
-                ChristmasChime.Play();
+                try { ChristmasChime.Play(); } catch { }
 
-                // Pulso sutil en la línea de versión para reforzar el cambio
                 if (this.FindName("TxtVersionLine") is TextBlock versionLine)
                 {
                     var pulse = new DoubleAnimation(1.0, 0.3, TimeSpan.FromMilliseconds(180))
@@ -1086,13 +1143,18 @@ namespace MentumLauncher
 
         private async void BtnCleanHistory_Click(object sender, RoutedEventArgs e)
         {
-            ProgressBar.Value = 0;
-            AppendLog("🕵 Iniciando limpieza de historial...");
-            await CleanHistoryInternal();
-            ProgressBar.Value = 100;
-            UpdateProgressColor(true);
-            AppendLog("✅ Limpieza de historial completada.");
-            NotifyCompletion(true);
+            if (!TryBeginOperation(allowCancel: false)) return;
+            try
+            {
+                ProgressBar.Value = 0;
+                AppendLog("🕵 Iniciando limpieza de historial...");
+                await CleanHistoryInternal();
+                ProgressBar.Value = 100;
+                UpdateProgressColor(true);
+                AppendLog("✅ Limpieza de historial completada.");
+                NotifyCompletion(true);
+            }
+            finally { EndOperation(); }
         }
 
         private async Task CleanHistoryInternal()
@@ -1135,24 +1197,29 @@ namespace MentumLauncher
 
         private async void BtnFixShortcuts_Click(object sender, RoutedEventArgs e)
         {
-            ProgressBar.Value = 0;
-            AppendLog("🔗 Buscando accesos directos rotos...");
+            if (!TryBeginOperation(allowCancel: false)) return;
             try
             {
-                int removed = await FixShortcutsInternal();
-                ProgressBar.Value = 100;
-                UpdateProgressColor(true);
-                AppendLog(removed > 0
-                    ? $"✅ Se eliminaron {removed} accesos directos rotos."
-                    : "✅ No se encontraron accesos directos rotos.");
-                NotifyCompletion(true);
+                ProgressBar.Value = 0;
+                AppendLog("🔗 Buscando accesos directos rotos...");
+                try
+                {
+                    int removed = await FixShortcutsInternal();
+                    ProgressBar.Value = 100;
+                    UpdateProgressColor(true);
+                    AppendLog(removed > 0
+                        ? $"✅ Se eliminaron {removed} accesos directos rotos."
+                        : "✅ No se encontraron accesos directos rotos.");
+                    NotifyCompletion(true);
+                }
+                catch (Exception ex)
+                {
+                    AppendLog($"❌ Error al reparar accesos directos: {ex.Message}");
+                    UpdateProgressColor(false);
+                    NotifyCompletion(false);
+                }
             }
-            catch (Exception ex)
-            {
-                AppendLog($"❌ Error al reparar accesos directos: {ex.Message}");
-                UpdateProgressColor(false);
-                NotifyCompletion(false);
-            }
+            finally { EndOperation(); }
         }
 
         private async Task<int> FixShortcutsInternal()
@@ -1226,26 +1293,26 @@ namespace MentumLauncher
 
         private async void BtnCheckDefender_Click(object sender, RoutedEventArgs e)
         {
-            AppendLog("🛡 Verificando Windows Defender y Firewall...");
-            BtnCheckDefender.IsEnabled = false;
-
-            string script =
-                "try { " +
-                "  $mp = Get-MpComputerStatus; " +
-                "  Write-Output ('AV_REALTIME=' + $mp.RealTimeProtectionEnabled); " +
-                "  Write-Output ('AV_ENABLED=' + $mp.AntivirusEnabled); " +
-                "} catch { " +
-                "  Write-Output 'AV_REALTIME=DESCONOCIDO'; " +
-                "  Write-Output 'AV_ENABLED=DESCONOCIDO'; " +
-                "} " +
-                "try { " +
-                "  Get-CimInstance -Namespace 'root/SecurityCenter2' -ClassName AntiVirusProduct -ErrorAction Stop | " +
-                "  ForEach-Object { Write-Output ('AV_PRODUCT=' + $_.displayName + '|' + $_.productState) } " +
-                "} catch { } " +
-                "Get-NetFirewallProfile | ForEach-Object { Write-Output ('FW_' + $_.Name.ToUpper() + '=' + $_.Enabled) }";
-
+            if (!TryBeginOperation(allowCancel: false)) return;
             try
             {
+                AppendLog("🛡 Verificando Windows Defender y Firewall...");
+
+                string script =
+                    "try { " +
+                    "  $mp = Get-MpComputerStatus; " +
+                    "  Write-Output ('AV_REALTIME=' + $mp.RealTimeProtectionEnabled); " +
+                    "  Write-Output ('AV_ENABLED=' + $mp.AntivirusEnabled); " +
+                    "} catch { " +
+                    "  Write-Output 'AV_REALTIME=DESCONOCIDO'; " +
+                    "  Write-Output 'AV_ENABLED=DESCONOCIDO'; " +
+                    "} " +
+                    "try { " +
+                    "  Get-CimInstance -Namespace 'root/SecurityCenter2' -ClassName AntiVirusProduct -ErrorAction Stop | " +
+                    "  ForEach-Object { Write-Output ('AV_PRODUCT=' + $_.displayName + '|' + $_.productState) } " +
+                    "} catch { } " +
+                    "Get-NetFirewallProfile | ForEach-Object { Write-Output ('FW_' + $_.Name.ToUpper() + '=' + $_.Enabled) }";
+
                 (bool ok, string output, string error) = await RunPowerShellCaptured(script);
 
                 if (!ok)
@@ -1346,10 +1413,7 @@ namespace MentumLauncher
                 else
                     AppendLog("✅ Todo en orden: tu equipo tiene protección antivirus y firewall activos.");
             }
-            finally
-            {
-                BtnCheckDefender.IsEnabled = true;
-            }
+            finally { EndOperation(); }
         }
 
         private async Task<(bool success, string output, string error)> RunPowerShellCaptured(string script)
@@ -1389,40 +1453,46 @@ namespace MentumLauncher
             finally
             {
                 try { System.IO.File.Delete(tempScript); } catch { }
+                try { process?.Dispose(); } catch { }
             }
         }
 
         private async void BtnBatteryReport_Click(object sender, RoutedEventArgs e)
         {
-            AppendLog("🔋 Generando reporte de batería...");
-
+            if (!TryBeginOperation()) return;
             try
             {
-                string reportPath = System.IO.Path.Combine(
-                    System.IO.Path.GetTempPath(), "mentum_battery_report.html");
+                AppendLog("🔋 Generando reporte de batería...");
 
-                bool ok = await RunCommand(
-                    $"powercfg /batteryreport /output \"{reportPath}\"",
-                    "Generación del reporte de batería");
-
-                if (ok && System.IO.File.Exists(reportPath))
+                try
                 {
-                    Process.Start(new ProcessStartInfo
+                    string reportPath = System.IO.Path.Combine(
+                        System.IO.Path.GetTempPath(), "mentum_battery_report.html");
+
+                    bool ok = await RunCommand(
+                        $"powercfg /batteryreport /output \"{reportPath}\"",
+                        "Generación del reporte de batería");
+
+                    if (ok && System.IO.File.Exists(reportPath))
                     {
-                        FileName = reportPath,
-                        UseShellExecute = true
-                    });
-                    AppendLog("✅ Reporte de batería abierto en tu navegador.");
+                        Process.Start(new ProcessStartInfo
+                        {
+                            FileName = reportPath,
+                            UseShellExecute = true
+                        });
+                        AppendLog("✅ Reporte de batería abierto en tu navegador.");
+                    }
+                    else
+                    {
+                        AppendLog("⚠️ No se pudo generar el reporte. Es posible que este equipo no tenga batería (equipos de escritorio).");
+                    }
                 }
-                else
+                catch (Exception ex)
                 {
-                    AppendLog("⚠️ No se pudo generar el reporte. Es posible que este equipo no tenga batería (equipos de escritorio).");
+                    AppendLog($"❌ Error al generar el reporte de batería: {ex.Message}");
                 }
             }
-            catch (Exception ex)
-            {
-                AppendLog($"❌ Error al generar el reporte de batería: {ex.Message}");
-            }
+            finally { EndOperation(); }
         }
 
         private void BtnChangelog_Click(object sender, RoutedEventArgs e)
@@ -1434,7 +1504,7 @@ namespace MentumLauncher
 
         private void BtnCerrar_Click(object sender, RoutedEventArgs e)
         {
-            AppendLog("▶ Cerrando Mentum... Gracias por creer :)");
+            AppendLog("▶ Cerrando Mentum... Gracias por confiar :)");
             this.Close();
         }
 

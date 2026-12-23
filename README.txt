@@ -1,140 +1,201 @@
-Mentum 2.4.1
-------------
+================================================================================
+                                MENTUM 2.6.0
+                                 "El Pulso"
+================================================================================
 
-El nombre "Mentum" surge de la raíz latina del sufijo "-mentum", que significa acción,
-efecto o proceso. Lo encontramos en palabras como "mantenimiento", que proviene de
-"manus" (mano) y "tenere" (sostener), acompañado de "-mentum" como el acto de mantener.
-Mentum, entonces, evoca frescura, renovación, el proceso de sostener y dar vida a lo
-que parecía desgastado. Suena a menta, a algo fresco, a lo que está "amentado", y esa
-es precisamente la esencia: mantener las cosas vivas, claras y funcionando.
+Mentum es una herramienta de mantenimiento, diagnóstico, limpieza y
+optimización para Windows 10 y Windows 11 (64 bits). Reúne en una sola
+aplicación de escritorio las utilidades esenciales del sistema, con una
+interfaz clara, temas visuales y herramientas avanzadas pensadas para
+cualquier usuario.
 
-Este software es mi regalo para el mundo. Nació en un tiempo en el que mi carrera aún
-no podía ejercerse, cuando los recursos eran escasos y la incertidumbre era grande.
-Mentum fue mi escape, mi refugio, mi manera de transformar la frustración en creación.
-Cada línea de código es testimonio de esa lucha, de esa esperanza, de esa voluntad de
-dejar una huella. Es mi forma de decir: aquí estoy, y aunque no tenga todo, puedo dar
-algo que quizá ilumine a otros.
 
-Mentum no es solo un programa: es un compañero que busca aportar claridad y confianza
-en cada ejecución. Su propósito es ayudarte a mantener tu sistema transparente,
-organizado y confiable, con un toque humano y poético.
+--------------------------------------------------------------------------------
+FILOSOFÍA DEL PROYECTO
+--------------------------------------------------------------------------------
 
-Funciones principales:
-----------------------
-- Reparación del sistema: SFC, DISM CheckHealth, ScanHealth y RestoreHealth con un clic.
-- Reparación de red: reinicio completo de IP, DNS, Winsock y TCP/IP.
-- Disco y rendimiento: revisión con CHKDSK y optimización/desfragmentación.
-- Limpieza de temporales: eliminación de archivos temporales con cleanmgr.
-- Limpieza profunda: limpieza completa del sistema incluyendo caché de Windows Update,
-  carpetas Temp, Prefetch, papelera de reciclaje y caché de miniaturas.
-- Seguridad y privacidad: limpieza de historial de actividad, reparación de accesos
-  directos rotos, administrador de programas de inicio con opción de habilitar o
-  deshabilitar cada uno de forma reversible, y verificación del estado de Windows
-  Defender y del Firewall, con reconocimiento de antivirus de terceros.
-- Reporte de batería: genera con un clic el informe detallado de Windows y lo abre en
-  tu navegador (para equipos portátiles).
-- Mantenimiento completo: secuencia automática de SFC, DISM, CHKDSK, optimización,
-  limpieza de historial y reparación de accesos directos.
-- Información del sistema: datos en tiempo real de CPU, RAM, actividad de red, disco
-  y hardware, con una prueba de velocidad de descarga de unos 10 segundos bajo demanda.
-- Opciones avanzadas: más de 60 comandos individuales organizados por categoría
-  (reparación, disco, limpieza, red, sistema y arranque, energía y hardware), con
-  buscador en vivo, para quien ya sabe lo que necesita. Las herramientas que abren su
-  propia ventana no bloquean Mentum.
-- Registro de acciones: log detallado con timestamps de todo lo ejecutado,
-  exportable a .txt con un clic.
-- Indicador de tiempo: muestra el tiempo transcurrido durante cada operación.
-- Cancelación de procesos: posibilidad de detener cualquier operación en curso.
-- Confirmaciones de seguridad: aviso antes de ejecutar operaciones destructivas.
-- Notificaciones al completar: sonido, restauración de ventana y flash en la barra
-  de tareas al terminar cualquier operación, incluso si Mentum está minimizado.
-- Registro de errores: si algo falla sin control, Mentum guarda el detalle en
-  %AppData%\Mentum\crash.log y te avisa, en lugar de cerrarse sin decir nada.
-- Tema claro y oscuro: alterna entre ambos con un solo clic, con la preferencia
-  guardada entre sesiones.
-- Historial de versiones: consulta qué cambió en cada entrega desde la propia
-  aplicación, con el botón de la barra de título.
-- Branding integrado: acceso directo a GitHub y Ko-fi para comunidad y soporte.
+El nombre Mentum proviene de la raíz latina del sufijo "-mentum" (acción,
+efecto o proceso) y de la palabra mantenimiento (manus = mano, tenere =
+sostener): la idea de mantener las cosas vivas y funcionando.
 
-Requisitos del sistema:
------------------------
-- Windows 10 o superior (64 bits)
-- .NET 8.0 o superior
-- Permisos de administrador (requeridos para la mayoría de las operaciones)
+Este proyecto es mi regalo para el mundo. Nació en un momento personal
+difícil, cuando no podía ejercer mi carrera y los recursos eran escasos.
+Encontré refugio en estas líneas de código y hoy se transforman en una
+herramienta compartida. No puedo cambiar el mundo, pero puedo dejar esta
+chispa: el recordatorio de que incluso lo pequeño importa.
 
-Novedades en 2.3.0:
--------------------
-- Nueva sección de Seguridad y Privacidad con limpieza de historial, reparación de
-  accesos directos rotos y visor de programas de inicio.
-- Nuevo tema claro, con toggle de sol/luna en la barra de título y preferencia guardada.
-- Nueva tarjeta de velocidad de red en tiempo real en Información del sistema.
-- Corregido un error que impedía vaciar la papelera de reciclaje correctamente
-  durante la limpieza profunda.
-- Corregidos varios problemas de distribución visual en la ventana principal y en
-  Información del sistema.
+— MaRin Raizio
 
-Novedades en 2.3.1 (parche de correcciones):
----------------------------------------------
-- Corregido un error que hacía crashear Mentum al reparar accesos directos rotos
-  en carpetas del sistema con permisos restringidos.
-- Corregida la actividad de red, que no funcionaba correctamente en algunas
-  instalaciones de Windows 10.
-- El administrador de programas de inicio ahora permite habilitar y deshabilitar
-  cada entrada de forma reversible, en lugar de solo mostrarlas en el registro.
-- CHKDSK ahora programa correctamente la comprobación en el próximo reinicio en
-  lugar de fallar en silencio por falta de confirmación.
-- Nuevo aviso en el registro de acciones cuando un cambio requiere reiniciar el
-  equipo para aplicarse por completo.
-- La prueba de velocidad ahora verifica la conexión a internet en unos segundos
-  antes de iniciar, evitando esperas largas innecesarias cuando no hay conexión.
-- Renombrada la tarjeta "Velocidad de red" a "Actividad de red" para no
-  confundirla con el nuevo botón de prueba de velocidad bajo demanda.
-- Tema claro ajustado a un tono crema más suave, menos intenso que la versión
-  anterior.
 
-Novedades en 2.4.0 — El Yunque:
--------------------------------
-- Herramientas avanzadas renovada por completo: más de 60 comandos individuales
-  organizados por categoría, cada uno con una breve descripción de lo que hace.
-- Nuevo buscador en vivo en Herramientas avanzadas: filtra por comando o por
-  descripción y oculta las categorías sin resultados.
-- Los comandos ya no congelan Mentum mientras se ejecutan. Las herramientas que abren
-  su propia ventana (winver, msinfo32, dxdiag, eventvwr, entre otras) se lanzan sin
-  esperar a que las cierres.
-- Nueva advertencia de modo avanzado, que se muestra una sola vez por sesión al abrir
-  Herramientas avanzadas por primera vez.
-- Nuevo botón Verificar Defender y Firewall: muestra el estado del antivirus, la
-  protección en tiempo real y los tres perfiles del Firewall de Windows.
-- La verificación reconoce cuándo hay un antivirus de terceros activo (en ese caso
-  Defender está en pausa a propósito) y distingue los restos de uno ya desinstalado,
-  para no mostrar falsas alarmas.
-- Nuevo botón Reporte de batería: genera el informe detallado de Windows y lo abre en
-  tu navegador. Si el equipo no tiene batería, lo avisa en el registro de acciones.
-- Nuevo historial de versiones dentro de la aplicación, accesible desde la barra de
-  título.
-- La sección de Seguridad y Privacidad pasa a tener dos filas de botones.
+--------------------------------------------------------------------------------
+REQUISITOS
+--------------------------------------------------------------------------------
 
-Novedades en 2.4.1 — El Temple:
--------------------------------
-- Reparar configuración de red: el mensaje final indica qué pasos fallaron y con qué
-  código, y aclara cuándo hace falta reiniciar el equipo para completar Winsock y
-  TCP/IP.
-- Los avisos de reinicio mencionan a qué paso se refieren.
-- La prueba de velocidad ahora dura unos 10 segundos con varias conexiones en paralelo
-  y muestra el avance en vivo, para medir la velocidad real. Consume datos: hasta 1 GB
-  en conexiones muy rápidas.
-- Si algo falla sin control, Mentum guarda el detalle en %AppData%\Mentum\crash.log y
-  muestra un aviso en lugar de cerrarse sin decir nada. Nada se envía por internet.
-  Revisa el archivo antes de compartirlo: puede contener rutas de tu equipo.
+• Windows 10 o Windows 11 (64 bits).
+• .NET 10.0 Desktop Runtime (Windows Desktop).
+• Permisos de administrador para las operaciones que modifican el sistema
+  (SFC, DISM, CHKDSK, reparación de red, desinstalación, etc.).
+• Conexión a internet únicamente para el test de velocidad y la búsqueda de
+  actualizaciones.
 
-Donaciones voluntarias:
------------------------
-Mentum es y será gratuito. Sin embargo, si este proyecto te inspira, te ayuda o
-simplemente deseas apoyarlo, puedes hacerlo a través de Ko-fi. No es obligación ni
-expectativa: es solo una invitación abierta para quienes deseen contribuir a que
-Mentum siga creciendo. Tu apoyo, sea grande o pequeño, es una señal de que este regalo
-encuentra eco en otros corazones.
 
-Gracias por instalarlo y ser parte de este viaje. Gracias por creer en mí.
+--------------------------------------------------------------------------------
+NOVEDADES PRINCIPALES DE 2.6.0 — EL PULSO
+--------------------------------------------------------------------------------
 
-- MaRin Raizio
+• Velocímetro de red:
+  - Nuevo test de velocidad con dial semicircular animado.
+  - Mide descarga, subida y ping (~25 segundos, 4 conexiones en paralelo,
+    2 segundos de calentamiento para resultados reales).
+  - Escala dinámica automática: 100, 500 o 1000 Mbps según tu conexión.
+  - Aguja y arco que cambian de azul (descarga) a dorado (subida).
+  - Frases que acompañan cada etapa del test.
+  - Historial integrado de las últimas 50 pruebas (guardado en AppData).
+
+• Salud de discos (SMART):
+  - Nueva sección en Información del sistema.
+  - Muestra tipo (SSD/HDD), modelo, estado de salud, capacidad,
+    temperatura, desgaste y horas encendidas cuando el disco lo reporta.
+
+• Iconos vectoriales a color (Twemoji):
+  - 33 iconos SVG convertidos a XAML (DrawingImage).
+  - Reemplazan los antiguos emojis monocromos en todos los botones y
+    ventanas.
+  - Nítidos a cualquier escala, sin dependencias externas y compatibles
+    con los 3 temas (Oscuro, Claro y Navideño).
+
+• Estabilidad y control:
+  - Corregido el bloqueo de botones: ninguna operación puede lanzarse dos
+    veces ni mientras se crea un punto de restauración.
+  - Nuevo ciclo de vida de operaciones (TryBeginOperation / EndOperation).
+
+
+--------------------------------------------------------------------------------
+FUNCIONES DE MENTUM
+--------------------------------------------------------------------------------
+
+► REPARACIÓN DEL SISTEMA
+  • Reparación rápida: ejecuta SFC y DISM CheckHealth.
+  • Escaneo profundo DISM: analiza la imagen de Windows con ScanHealth.
+  • Restaurar imagen Windows: DISM RestoreHealth.
+  • Reparar configuración de red: resetea IP, DNS, Winsock y TCP/IP.
+
+► DISCO Y RENDIMIENTO
+  • Revisar disco (CHKDSK): comprueba y repara errores en C:.
+  • Optimizar disco: desfragmenta HDD o ejecuta TRIM en SSD.
+  • Limpiar archivos temporales: cleanmgr.
+  • Información del sistema: CPU, RAM, red en tiempo real, discos, salud
+    SMART, detalles de hardware y test de velocidad.
+  • Limpieza profunda: caché de Windows Update, Temp, Prefetch, papelera,
+    miniaturas y Windows.old.
+  • Quitar apps preinstaladas: gestor de apps de la Microsoft Store con
+    categorías y lista blanca de protección.
+  • Liberar memoria RAM: vacía la memoria en espera para aliviar el sistema.
+  • Eliminar Windows.old: libera decenas de GB de la instalación anterior.
+  • Probar velocidad de red: abre el velocímetro de red (descarga, subida,
+    ping e historial).
+
+► MANTENIMIENTO COMPLETO
+  Ejecuta en secuencia: SFC, DISM RestoreHealth, CHKDSK, desfragmentación,
+  limpieza de historial, reparación de accesos directos y eliminación de
+  Windows.old.
+
+► HERRAMIENTAS Y SALIDA
+  • Herramientas avanzadas: más de 60 comandos organizados por categoría
+    con buscador en vivo.
+  • Salir de Mentum.
+
+► SEGURIDAD Y PRIVACIDAD
+  • Limpiar historial: archivos recientes, rutas escritas, búsquedas del
+    Explorador, portapapeles y Jump Lists.
+  • Reparar accesos directos: elimina accesos directos rotos.
+  • Programas de inicio: administra lo que arranca con Windows (reversible).
+  • Verificar Defender y Firewall: revisa protección en tiempo real,
+    antivirus de terceros y perfiles del firewall.
+  • Reporte de batería: genera y abre el informe de batería (equipos
+    portátiles).
+
+► EXTRAS
+  • Temas dinámicos: Oscuro, Claro y Navideño (con carillón y animación).
+  • Puntos de restauración automáticos antes de operaciones críticas.
+  • Comprobación inteligente de actualizaciones desde GitHub.
+  • Notificaciones nativas de Windows.
+  • Manejo global de errores con registro en crash.log.
+  • Exportación del registro de acciones a .txt.
+  • Atajos/tooltips descriptivos en toda la interfaz.
+
+
+--------------------------------------------------------------------------------
+HISTORIAL DE VERSIONES (RESUMEN)
+--------------------------------------------------------------------------------
+
+• v2.6.0 — El Pulso
+  Velocímetro de red, test de subida y ping, historial, salud SMART,
+  iconos Twemoji a color, bloqueo de botones corregido.
+
+• v2.5.1 — El Trineo
+  Tema navideño, carillón sintetizado, copiar/refrescar en InfoSistema,
+  reloj en desinstalador, fade-in, tooltips completos, limpieza de
+  crash logs antiguos.
+
+• v2.5.0 — El Filo
+  Temas dinámicos, puntos de restauración automáticos, actualizaciones
+  inteligentes, notificaciones nativas, desinstalador inteligente,
+  liberador de RAM, eliminación de Windows.old.
+
+• v2.4.1 — El Temple
+  Estabilidad, diagnósticos de red, manejador global de errores y
+  rotación de crash.log.
+
+• v2.4.0 — El Yunque
+  Herramientas avanzadas renovadas, verificación de Defender/Firewall
+  y reporte de batería.
+
+• v2.3.x — Camino de la Forja / Luz y precisión
+  Ventana de programas de inicio, tema claro suavizado, historial,
+  correcciones de escaneo y prueba de velocidad inicial.
+
+• v2.2.0 — Corte de precisión
+  Limpieza profunda en 8 etapas, cancelación de operaciones, exportar log,
+  tooltips y confirmaciones.
+
+• v2.1.0 — Horizonte Armónico
+  Rediseño de ventanas, barra de progreso a color, alertas al finalizar.
+
+• v2.0.0 — Instalador y portable
+  Primera versión oficial en WPF con instalador y versión portable.
+
+• v1.2.4 — Primer Launcher en .exe
+  Nace el nombre Mentum y el primer ejecutable con permisos de admin.
+
+
+--------------------------------------------------------------------------------
+CÓDIGO ABIERTO Y APOYO
+--------------------------------------------------------------------------------
+
+Repositorio oficial:
+  https://github.com/MaRin-Raizio/Mentum-by-Raizio
+
+TikTok:
+  @MaRin_Raizio
+
+Ko-fi (apoyo opcional al proyecto):
+  https://ko-fi.com/marin_raizio
+
+Licencia: GNU General Public License (GPL).
+El código fuente completo está disponible para revisarlo, estudiarlo y
+mejorarlo.
+
+
+--------------------------------------------------------------------------------
+NOTAS FINALES
+--------------------------------------------------------------------------------
+
+Mentum no es perfecto. Es el esfuerzo de alguien que cree que incluso las
+cosas pequeñas importan. Cada versión es un intento de dejar algo un poco
+mejor que como lo encontró.
+
+Gracias por creer.
+
+— MaRin Raizio
+   Hecho con código y corazón
